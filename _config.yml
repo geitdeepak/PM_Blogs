@@ -12,6 +12,10 @@ defaults:
     values:
       layout: default
   - scope:
+      path: "blogs"
+    values:
+      layout: episode
+  - scope:
       path: "README.md"
     values:
       title: All Episodes

@@ -1,15 +1,12 @@
 ---
 title: "Project Management Is Not About Managing Tasks. It's About Delivering Outcomes."
 description: "Does completing a project necessarily mean achieving project success? Episode 01 of Project Management Unplugged covers the fundamentals."
+episode: "01"
+topic: "The Fundamentals of Project Management"
 image: /blogs/episode-01-project-management-fundamentals/images/cover.png
+image_alt: "A project team planning around a whiteboard that shows a project timeline, tasks, resources and goals"
+next_episode: "Episode 02: Project vs Operations: Understanding the Difference"
 ---
-
-# Project Management Is Not About Managing Tasks. It's About Delivering Outcomes.
-
-**Project Management Unplugged \| Episode 01: The Fundamentals of Project Management**
-
-![A project team planning around a whiteboard that shows a project timeline, tasks, resources and goals](images/cover.png)
-
 Have you ever seen a project get delivered on time, within budget, and according to the agreed scope, yet still fail to satisfy the business?
 
 The team completed its assigned tasks. The deadlines were met. The budget was controlled. The final deliverables were handed over.
@@ -187,9 +184,3 @@ However, employees are not using it, and management is not seeing the expected b
 **Would you consider this a successful project? Why or why not?**
 
 Share your perspective in the comments on LinkedIn.
-
----
-
-**Coming Next: Episode 02 – Project vs Operations: Understanding the Difference.**
-
-*Project Management Unplugged: From PMBOK Principles to Real-World Project Execution.*

@@ -1,0 +1,140 @@
+:root {
+  --ink: #17242d;
+  --muted: #566570;
+  --line: #d9e0e4;
+  --accent: #0b6a75;
+  --tint: #eef5f5;
+  --note: #ffd95a;
+  --text-width: 42rem;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: #fff;
+  color: var(--ink);
+  font: 1.125rem/1.7 "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  overflow-wrap: break-word;
+}
+
+article { padding: 0 1.25rem; }
+
+.masthead, .body, .next, .site-foot {
+  max-width: var(--text-width);
+  margin-inline: auto;
+}
+
+/* Title block */
+.masthead { padding: 3rem 0 2rem; }
+
+.series {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem .9rem;
+  margin: 0 0 1.25rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.episode-number {
+  padding: .1rem .65rem;
+  background: var(--note);
+  color: var(--ink);
+}
+
+h1 {
+  margin: 0 0 1.1rem;
+  font-size: clamp(1.9rem, 5.2vw, 2.9rem);
+  line-height: 1.16;
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+
+.meta { margin: 0; font-size: 1rem; color: var(--muted); }
+
+.nowrap { white-space: nowrap; }
+
+/* Cover: the slight zoom trims the pale edge of screenshot images */
+.cover {
+  max-width: 60rem;
+  margin: 0 auto 2.5rem;
+  overflow: hidden;
+  border-radius: 6px;
+}
+
+.cover img { display: block; width: 100%; height: auto; transform: scale(1.025); }
+
+/* Article text */
+.body p { margin: 0 0 1.2rem; }
+
+.body h2 {
+  margin: 3rem 0 1rem;
+  font-size: 1.55rem;
+  line-height: 1.3;
+  letter-spacing: -.01em;
+  text-wrap: balance;
+}
+
+.body ul, .body ol { margin: 0 0 1.4rem; padding-left: 1.4rem; }
+.body li { margin-bottom: .5rem; }
+.body li::marker { color: var(--accent); font-weight: 600; }
+.body a { color: var(--accent); }
+
+.body blockquote {
+  margin: 0 0 1.4rem;
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--accent);
+}
+
+.body table {
+  width: 100%;
+  margin: 1.5rem 0 1.8rem;
+  border-collapse: collapse;
+  font-size: 1.02rem;
+  line-height: 1.45;
+}
+
+.body th, .body td {
+  width: 50%;
+  padding: .75rem .9rem .75rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.body th { border-bottom: 2px solid var(--ink); }
+
+#key-takeaways + ol {
+  padding: 1.5rem 1.5rem 1rem 2.8rem;
+  background: var(--tint);
+  border-radius: 6px;
+}
+
+/* Closing blocks */
+.next {
+  margin-top: 3rem;
+  padding: 1.5rem 0;
+  border-top: 2px solid var(--ink);
+}
+
+.next p { margin: 0; }
+.next-label { color: var(--muted); font-size: 1rem; }
+.next-title { font-size: 1.25rem; font-weight: 600; line-height: 1.4; }
+
+.site-foot {
+  padding: 1rem 1.25rem 3rem;
+  font-size: .95rem;
+  color: var(--muted);
+}
+
+@media (min-width: 45rem) {
+  .masthead { padding-top: 4.5rem; }
+  .site-foot { padding-inline: 0; }
+}
