@@ -15,7 +15,7 @@ In Episode 01 of my new series, Project Management Unplugged, I cover:
 • How PMBOK helps, without becoming a rigid checklist
 • When we can really call a project successful
 
-Read it here: [PASTE BLOG LINK]
+Read it here: https://geitdeepak.github.io/PM_Blogs/blogs/episode-01-project-management-fundamentals/
 
 Would you call that LMS rollout a successful project? Why or why not?
 

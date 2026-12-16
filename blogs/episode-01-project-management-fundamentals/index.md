@@ -6,7 +6,7 @@ image: /blogs/episode-01-project-management-fundamentals/images/cover.png
 
 # Project Management Is Not About Managing Tasks. It's About Delivering Outcomes.
 
-**Project Management Unplugged | Episode 01: The Fundamentals of Project Management**
+**Project Management Unplugged \| Episode 01: The Fundamentals of Project Management**
 
 ![A project team planning around a whiteboard that shows a project timeline, tasks, resources and goals](images/cover.png)
 
