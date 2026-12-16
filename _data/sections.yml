@@ -1,0 +1,32 @@
+# The four parts of the website. A section joins the menu once it has a page.
+- key: episodes
+  title: Episodes
+  url: /episodes/
+  item: Episode
+  plural: episodes
+  tone: 1
+  blurb: Short lessons that explain one project management idea at a time.
+
+- key: guides
+  title: Guides
+  url: /guides/
+  item: Guide
+  plural: guides
+  tone: 3
+  blurb: Practical how-to guides you can follow on your own projects.
+
+- key: exam-prep
+  title: Exam Prep
+  url: /exam-prep/
+  item: Quiz
+  plural: quizzes
+  tone: 4
+  blurb: Practice questions, with an explanation for every answer.
+
+- key: real-projects
+  title: Real Projects
+  url: /real-projects/
+  item: Project
+  plural: projects
+  tone: 2
+  blurb: What happened on real projects, and the lessons worth keeping.

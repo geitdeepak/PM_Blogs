@@ -1,0 +1,16 @@
+<footer class="site-foot">
+  <div class="wrap-wide">
+    <p class="foot-name">{{ site.title }}</p>
+    <p>{{ site.description }}</p>
+    {% if site.counter_id %}
+    <div class="visitors" data-counter="{{ site.counter_id }}" hidden>
+      <span class="visitors-digits" aria-hidden="true"></span>
+      <span class="visitors-label"><span class="visually-hidden" data-counter-text></span><span data-counter-label>visitors so far</span></span>
+    </div>
+    {% endif %}
+    <p class="foot-credit">Developed &amp; Published by <strong>{{ site.author }}</strong>, {{ site.author_role }}</p>
+    <p class="foot-note">This content is for learning only and reflects the author's personal views. PMI, PMP and PMBOK are registered marks of the Project Management Institute, Inc. This independent website is not affiliated with or endorsed by PMI.</p>
+    <p class="foot-links"><a href="{{ '/disclaimer/' | relative_url }}">Disclaimer</a> <a href="{{ '/privacy/' | relative_url }}">Privacy notice</a></p>
+    <p class="foot-note">&copy; 2026 {{ site.author }}</p>
+  </div>
+</footer>

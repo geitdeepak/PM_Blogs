@@ -1,20 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#ffcf33">
-  {% seo %}
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Lexend:wght@500;700&display=swap">
-  <link rel="stylesheet" href="{{ '/assets/episode.css' | relative_url }}?v={{ site.time | date: '%s' }}">
-</head>
+<head>{% include head.html %}</head>
 <body>
 {% comment %}
-  The blog text is split at each "## heading", so every section gets its own
-  colour, and the reading plan is built automatically. Writers only edit markdown.
+  The text is split at each "## heading", so every section gets its own colour
+  and the reading plan is built automatically. Writers only edit markdown.
 {% endcomment %}
+{% assign sec = site.data.sections | where: "key", page.section | first %}
 {% assign html = content | replace: '<table>', '<div class="table-wrap"><table>' | replace: '</table>', '</table></div>' %}
 {% assign parts = html | split: '<h2' %}
 {% assign words = content | strip_html | number_of_words %}
@@ -24,28 +16,21 @@
   {% assign plan_total = plan_total | plus: w %}
 {% endfor %}
 
-  <a class="skip" href="#article">Skip to the article</a>
+  {% include header.html contents=true %}
 
-  <div class="topbar">
-    <div class="topbar-inner">
-      <span class="topbar-name">{{ site.title }}</span>
-      <a href="#plan">Contents</a>
-    </div>
-    <div class="progress" aria-hidden="true"><div id="progress-fill"></div></div>
-  </div>
-
-  <main>
-    <header class="hero">
+  <main id="main" tabindex="-1">
+    <div class="hero{% if page.image %} hero-cover{% endif %}">
       <div class="wrap">
-        <p class="episode-number">Episode {{ page.episode }}</p>
+        <p class="episode-number">{{ sec.item }} {{ page.number }}</p>
         <h1>{{ page.title | smartify }}</h1>
         <p class="meta">{{ page.topic }} &middot; <span class="nowrap">{{ words | divided_by: 200 | at_least: 1 }} min read</span></p>
+        <p class="byline">By {{ site.author }}, {{ site.author_role }}</p>
       </div>
-    </header>
+    </div>
 
-    <div class="cover"><img src="{{ page.image | relative_url }}" alt="{{ page.image_alt | escape }}"></div>
+    {% if page.image %}<div class="cover"><img src="{{ page.image | relative_url }}" alt="{{ page.image_alt | escape }}"></div>{% endif %}
 
-    <article id="article" class="wrap prose" tabindex="-1">
+    <article class="wrap prose">
       <div class="intro">{{ parts[0] }}</div>
 
       <nav id="plan" class="plan" aria-labelledby="plan-title">
@@ -70,19 +55,19 @@
 
       {% for part in parts offset: 1 %}
         {% assign id = part | split: 'id="' | slice: 1, 1 | first | split: '"' | first %}
-        {% assign label = part | split: '</h2>' | first | split: '>' | last %}
-        {% assign number = label | split: '. ' | first %}
-        {% assign check = number | plus: 0 | append: '' %}
         <section class="part part-{{ id }} tone-{{ forloop.index0 | modulo: 5 | plus: 1 }}">
-          {% if check == number %}
-            {% assign prefix = number | append: '. ' %}
-            <h2 id="{{ id }}"><span class="badge">{{ number }}</span><span>{{ label | remove_first: prefix }}</span></h2>
-          {% else %}
-            <h2 id="{{ id }}">{{ label }}</h2>
-          {% endif %}
+          {% include heading.html part=part %}
           {{ part | split: '</h2>' | last }}
         </section>
       {% endfor %}
+
+      {% if page.quiz %}
+      <aside class="panel tone-4">
+        <p class="panel-title">Check what you remember</p>
+        <p>Answer a few practice questions on this topic.</p>
+        <p><a class="button" href="{{ page.quiz | relative_url }}">Take the quiz</a></p>
+      </aside>
+      {% endif %}
 
       {% if page.next_episode %}
       <aside class="next">
@@ -93,19 +78,6 @@
     </article>
   </main>
 
-  <footer class="site-foot wrap">{{ site.title }}: {{ site.description }}</footer>
-
-  <script>
-    (function () {
-      var fill = document.getElementById('progress-fill');
-      function update() {
-        var max = document.documentElement.scrollHeight - window.innerHeight;
-        fill.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, window.scrollY / max) : 1) + ')';
-      }
-      window.addEventListener('scroll', update, { passive: true });
-      window.addEventListener('resize', update);
-      update();
-    })();
-  </script>
+  {% include footer.html %}
 </body>
 </html>

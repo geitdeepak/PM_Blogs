@@ -1,0 +1,10 @@
+{% assign id = include.part | split: 'id="' | slice: 1, 1 | first | split: '"' | first %}
+{% assign label = include.part | split: '</h2>' | first | split: '>' | last %}
+{% assign number = label | split: '. ' | first %}
+{% assign check = number | plus: 0 | append: '' %}
+{% if check == number %}
+  {% assign prefix = number | append: '. ' %}
+  <h2 id="{{ id }}"><span class="badge">{{ number }}</span><span>{{ label | remove_first: prefix }}</span></h2>
+{% else %}
+  <h2 id="{{ id }}">{{ label }}</h2>
+{% endif %}

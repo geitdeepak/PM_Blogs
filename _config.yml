@@ -1,21 +1,36 @@
 title: Project Management Unplugged
 description: From PMBOK Principles to Real-World Project Execution.
+author: Deepak Kumar Tyagi
+author_role: Senior Manager
 theme: minima
+
+# Visitor counter in the footer. Changing this ID starts the count again from zero;
+# deleting the line removes the counter.
+counter_id: "717254c8a0c344e5ab32"
 
 plugins:
   - jekyll-redirect-from
 
+# Each folder gets its page design automatically
 defaults:
   - scope:
       path: "blogs"
     values:
-      layout: episode
+      layout: article
   - scope:
-      path: "README.md"
+      path: "guides"
     values:
-      layout: series
-      title: All Episodes
+      layout: article
+  - scope:
+      path: "real-projects"
+    values:
+      layout: article
+  - scope:
+      path: "exam-prep"
+    values:
+      layout: quiz
 
 # Kept in the repo, but not published as web pages
 exclude:
+  - README.md
   - "blogs/*/*-linkedin.md"

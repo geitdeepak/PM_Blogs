@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>{% include head.html %}</head>
+<body>
+{% assign parts = content | split: '<h2' %}
+{% assign total = parts.size | minus: 1 %}
+  {% include header.html %}
+  <main id="main" tabindex="-1">
+    <div class="hero">
+      <div class="wrap">
+        <p class="episode-number">Quiz {{ page.number }}</p>
+        <h1>{{ page.title | smartify }}</h1>
+        <p class="meta">{{ page.topic }} &middot; <span class="nowrap">{{ total }} questions</span></p>
+      </div>
+    </div>
+    <div class="wrap prose quiz">
+      <div class="intro">{{ parts[0] }}</div>
+      {% for part in parts offset: 1 %}
+      <section class="part question tone-{{ forloop.index0 | modulo: 5 | plus: 1 }}">
+        {% include heading.html part=part %}
+        {{ part | split: '</h2>' | last }}
+      </section>
+      {% endfor %}
+      <div role="status">
+        <div class="panel score" data-score hidden>
+          <p class="panel-title" data-score-text></p>
+          <p data-score-note></p>
+          <p><button class="button" type="button" data-retry>Start again</button></p>
+        </div>
+      </div>
+      <p class="quiz-note">These are original practice questions, not real exam questions. See the <a href="{{ '/disclaimer/' | relative_url }}">disclaimer</a>.</p>
+      {% if page.lesson %}<p class="lesson-link"><a href="{{ page.lesson | relative_url }}">Read the lesson behind these questions</a></p>{% endif %}
+    </div>
+  </main>
+  {% include footer.html %}
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>{% include head.html %}</head>
+<body class="home">
+{% assign episodes = site.pages | where: "section", "episodes" | sort: "number" | reverse %}
+{% assign quizzes = site.pages | where: "section", "exam-prep" | sort: "number" | reverse %}
+{% assign latest = episodes | first %}
+{% assign quiz = quizzes | first %}
+  {% include header.html %}
+  <main id="main" tabindex="-1">
+    <div class="hero">
+      <div class="wrap-wide home-grid">
+        <div>
+          <h1>Learn project management the way it really works.</h1>
+          <p class="lead">Clear lessons, practice questions and real project experience, from PMBOK principles to the working day.</p>
+          <p class="actions">
+            {% if latest %}<a class="button" href="{{ latest.url | relative_url }}">Read Episode {{ latest.number }}</a>{% endif %}
+            {% if quiz %}<a class="button button-plain" href="{{ quiz.url | relative_url }}">Take a quiz</a>{% endif %}
+          </p>
+        </div>
+        {% if quiz %}
+          {% assign quiz_parts = quiz.content | markdownify | split: '<h2' %}
+          {% assign q = quiz_parts[1] %}
+          {% assign q_label = q | split: '</h2>' | first | split: '>' | last %}
+        <div class="question quick tone-4">
+          <p class="quick-kicker">Try a question</p>
+          <h2>{{ q_label | remove_first: '1. ' }}</h2>
+          {{ q | split: '</h2>' | last }}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <section class="wrap-wide paths-block" aria-labelledby="paths-title">
+      <h2 id="paths-title">Choose how you want to learn</h2>
+      <ul class="paths">
+      {% for s in site.data.sections %}
+        {% assign found = site.pages | where: "section", s.key %}
+        <li class="path tone-{{ s.tone }}{% if found.size == 0 %} path-empty{% endif %}">
+          <h3>{% if found.size > 0 %}<a href="{{ s.url | relative_url }}">{{ s.title }}</a>{% else %}{{ s.title }}{% endif %}</h3>
+          <p>{{ s.blurb }}</p>
+          <p class="path-count">{% if found.size == 0 %}In preparation{% elsif found.size == 1 %}1 {{ s.item | downcase }}{% else %}{{ found.size }} {{ s.plural }}{% endif %}</p>
+        </li>
+      {% endfor %}
+      </ul>
+    </section>
+
+    <section class="wrap-wide latest tone-1" aria-labelledby="latest-title">
+      <h2 id="latest-title">Latest episodes</h2>
+      <ul class="entries">{% for item in episodes limit: 3 %}{% include card.html item=item label="Episode" %}{% endfor %}</ul>
+    </section>
+  </main>
+  {% include footer.html %}
+</body>
+</html>

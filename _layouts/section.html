@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>{% include head.html %}</head>
+<body>
+{% assign sec = site.data.sections | where: "key", page.lists | first %}
+{% assign items = site.pages | where: "section", page.lists | sort: "number" | reverse %}
+  {% include header.html %}
+  <main id="main" tabindex="-1">
+    <div class="hero"><div class="wrap-wide">
+      <h1>{{ sec.title }}</h1>
+      <p class="meta">{{ sec.blurb }}</p>
+    </div></div>
+    <div class="wrap-wide listing tone-{{ sec.tone }}">
+      <h2 class="visually-hidden">All {{ sec.plural }}</h2>
+      {% if items.size > 0 %}
+      <ul class="entries">{% for item in items %}{% include card.html item=item label=sec.item %}{% endfor %}</ul>
+      {% else %}
+      <p>There are no {{ sec.plural }} here yet. Start with the <a href="{{ '/episodes/' | relative_url }}">episodes</a>.</p>
+      {% endif %}
+    </div>
+  </main>
+  {% include footer.html %}
+</body>
+</html>

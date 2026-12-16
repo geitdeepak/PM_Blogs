@@ -2,9 +2,13 @@
 
 *From PMBOK Principles to Real-World Project Execution.*
 
-## Episodes
+**Read the website: https://geitdeepak.github.io/PM_Blogs/**
 
-| Episode | Title |
-|---|---|
-| 01 | [Project Management Is Not About Managing Tasks. It's About Delivering Outcomes.](blogs/episode-01/episode-01.md) |
-| 02 | Project vs Operations: Understanding the Difference *(coming next)* |
+| Section | Folder | Page names |
+|---|---|---|
+| Episodes | [blogs](blogs) | `episode-01`, `episode-02` |
+| Guides | [guides](guides) | `guide-01`, `guide-02` |
+| Exam Prep | [exam-prep](exam-prep) | `quiz-01`, `quiz-02` |
+| Real Projects | [real-projects](real-projects) | `project-01`, `project-02` |
+
+To add a page, copy the matching file from [_templates](_templates) into its folder and edit the text. The menu, home page and design update automatically.
