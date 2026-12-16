@@ -1,0 +1,21 @@
+title: Project Management Unplugged
+description: From PMBOK Principles to Real-World Project Execution.
+theme: minima
+
+# Link shown in the site header
+header_pages:
+  - README.md
+
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default
+  - scope:
+      path: "README.md"
+    values:
+      title: All Episodes
+
+# Kept in the repo, but not published as web pages
+exclude:
+  - "blogs/*/linkedin-post.md"
