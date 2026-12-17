@@ -10,6 +10,7 @@ image: /blogs/episode-01/images/cover.png
 image_alt: "A project team planning around a whiteboard that shows a project timeline, tasks, resources and goals"
 quiz: /exam-prep/quiz-01/
 next_episode: "Episode 02: Project vs Operations: Understanding the Difference"
+next_url: /episode-02/
 ---
 Have you ever seen a project get delivered on time, within budget, and according to the agreed scope, yet still fail to satisfy the business?
 

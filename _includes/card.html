@@ -1,6 +1,6 @@
 {% assign p = include.item %}
 <li class="entry{% if p.image %} has-image{% endif %}">
-  {% if p.image %}<div class="entry-image"><img src="{{ p.image | relative_url }}" alt="" loading="lazy"></div>{% endif %}
+  {% if p.image %}<div class="entry-image{% if p.image_fit == "whole" %} entry-image-whole{% endif %}"><img src="{{ p.image | relative_url }}" alt="" loading="lazy"></div>{% endif %}
   <div class="entry-text">
     <p class="entry-number">{{ include.label }} {{ p.number }}</p>
     <h3><a href="{{ p.url | relative_url }}">{{ p.title | smartify }}</a></h3>

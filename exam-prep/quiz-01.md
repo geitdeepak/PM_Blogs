@@ -1,6 +1,6 @@
 ---
 title: "Project Management Fundamentals"
-description: "Six practice questions on deliverables, outcomes, change requests and project success."
+description: "Ten practice questions on deliverables, outcomes, change requests and project success."
 section: exam-prep
 number: "01"
 topic: "Based on Episode 01"
@@ -62,3 +62,39 @@ Choose the best answer for each question. You'll see the explanation straight aw
 - [ ] Only if the project also finished under budget.
 
 > Time, cost and scope remain important, and the delay should still be reviewed. They are not the entire definition of success.
+
+## 7. A sponsor wants the launch moved two weeks earlier with the same scope. What should the Project Manager examine first?
+
+- [ ] Which status report to send next
+- [ ] Whether the team can skip testing
+- [ ] How to remove the sponsor from the approval process
+- [x] The effect on cost, resources, quality and risk
+
+> Scope, schedule, cost, quality, resources and risk are connected. Shortening the schedule without checking the others can create new problems.
+
+## 8. "What is included, and what is excluded?" Which area of project management does this question belong to?
+
+- [ ] Cost management
+- [x] Scope management
+- [ ] Quality management
+- [ ] Stakeholder management
+
+> Scope management defines exactly what the project will deliver, including what it will not deliver.
+
+## 9. The project dashboard shows every task as on track, but two key stakeholders disagree about what the solution should do. What should the Project Manager do?
+
+- [x] Bring the stakeholders together and agree on the expected result.
+- [ ] Continue, because the dashboard shows no problem.
+- [ ] Wait until the final handover to discuss it.
+- [ ] Ask the project software vendor to update the dashboard.
+
+> Tools can track tasks, but they cannot replace judgment and communication. Settling the disagreement early avoids building the wrong thing.
+
+## 10. Management asks whether a new learning system created value. Which evidence is most useful?
+
+- [ ] The number of features delivered
+- [ ] The percentage of tasks completed
+- [x] How many employees use it and whether their skills have improved
+- [ ] The number of project meetings held
+
+> Features, tasks and meetings show activity and output. Use of the system and better skills show whether the intended outcome was achieved.

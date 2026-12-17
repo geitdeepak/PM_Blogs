@@ -164,6 +164,9 @@ h1 { margin: 0 0 1.1rem; font-size: clamp(1.95rem, 6vw, 3.3rem); font-weight: 70
 .cover { width: calc(100% - 2.5rem); max-width: 60rem; margin: -6rem auto 2.5rem; overflow: hidden; border-radius: 14px; }
 .cover img { display: block; width: 100%; height: auto; transform: scale(1.025); }
 
+/* image_fit: whole is for pictures with text in them, which must not be cropped */
+.cover-whole img { transform: none; }
+
 .button {
   display: inline-flex;
   align-items: center;
@@ -229,6 +232,11 @@ h1 { margin: 0 0 1.1rem; font-size: clamp(1.95rem, 6vw, 3.3rem); font-weight: 70
 .prose th, .prose td { padding: .8rem 1rem; text-align: left; vertical-align: top; }
 .prose th { background: var(--c); color: #fff; font-family: var(--display); font-weight: 500; }
 .prose tbody tr:nth-child(even) { background: var(--t); }
+@media (max-width: 44.99rem) {
+  .prose table { font-size: 1rem; }
+  .prose th, .prose td { padding: .65rem .5rem; overflow-wrap: break-word; }
+  .prose th { font-size: .95rem; }
+}
 
 /* Closing panels */
 .panel, .part-key-takeaways, .part-lets-discuss, .next { margin-top: 1.5rem; padding: 1.5rem; border-radius: 14px; }
@@ -273,6 +281,8 @@ h1 { margin: 0 0 1.1rem; font-size: clamp(1.95rem, 6vw, 3.3rem); font-weight: 70
 .path:hover a { text-decoration: underline; text-underline-offset: .2em; }
 
 /* Lists of pages */
+.entry-image-whole { background: #fcfcfc; }
+.entry .entry-image-whole img { object-fit: contain; transform: none; }
 .listing { padding-top: 2.5rem; }
 .entry { position: relative; background: var(--t); border-radius: 14px; }
 .entry-image { overflow: hidden; border-radius: 14px 14px 0 0; }
