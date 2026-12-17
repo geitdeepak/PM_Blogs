@@ -152,7 +152,9 @@ The development team builds the platform, integrates external systems, configure
 
 **Stage 3: Deployment and Handover**
 
-The application is deployed into the production environment. The project team transfers documentation, system knowledge, credentials through approved processes, and operational responsibilities to the support team.
+The application is deployed into the production environment. The project team transfers documentation, system knowledge, and operational responsibilities to the support team. Credentials are transferred through approved processes.
+
+{% include diagrams/handover-sequence.html %}
 
 **Stage 4: Operations**
 
@@ -163,6 +165,8 @@ The support team manages the application, resolves incidents, monitors performan
 A few months later, management decides to introduce AI-powered recommendations and predictive learning analytics.
 
 This may become a new project with its own objectives, scope, schedule, and resources.
+
+{% include diagrams/projects-and-operations.html %}
 
 Notice how projects and operations continuously interact.
 
@@ -193,6 +197,17 @@ A project may reach closure when:
 
 Not every minor defect or future enhancement should keep the original project open indefinitely. Such work should be assessed and managed through appropriate support, maintenance, or change processes.
 
+When a new request arrives near the end of a project, this table can help you decide where it belongs:
+
+| Request | Where it usually goes |
+|---|---|
+| A defect that fails the acceptance criteria | The project fixes it before closure |
+| A minor defect found after acceptance | The support team, under the agreed terms |
+| A small enhancement | The operations change process |
+| A large new capability | A business case for a new project |
+
+Check the contract too. A vendor may still have to fix defects during a warranty period, even after the project is closed.
+
 The objective is to close the project responsibly while ensuring that the delivered solution can be operated and sustained.
 
 ## 7. Can Operational Work Become a Project?
@@ -217,6 +232,8 @@ Similarly:
 - Implementing a new AI-powered customer support platform is a project.
 
 The distinction depends on the objective, complexity, uniqueness, and nature of the work.
+
+{% include diagrams/project-or-operation.html %}
 
 Not every improvement needs to become a project. Small operational improvements can often be handled within existing processes.
 
@@ -255,6 +272,18 @@ For example, deploying an application without preparing the support team, docume
 The project may appear complete, but the organization may not be ready to operate the solution.
 
 This is why operational readiness and transition planning should be considered during project planning itself, not as an afterthought.
+
+**A quick readiness check before go-live:**
+
+- Is the support team trained on the new solution?
+- Are the operating procedures written and tested?
+- Are monitoring and alerts working?
+- Has a backup been restored successfully, not just taken?
+- Does everyone know whom to call when something fails?
+- Are the service levels agreed with the business?
+- Is there an end date for the project team's extra support after go-live?
+
+If several answers are "no", the organization may not be ready, even if the software is.
 
 ## Key Takeaways
 

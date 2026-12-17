@@ -89,7 +89,20 @@ Let's understand this through our LMS example.
 
 A project team may successfully deliver every feature, but if employees do not use the LMS, the intended business benefits may never materialize.
 
+{% include diagrams/value-chain.html %}
+
 This is why a Project Manager must look beyond task completion and focus on value delivery.
+
+**How do you make an outcome measurable?**
+
+"Improve employee learning" is a good intention, but nobody can check whether it happened. Before the project starts, agree on four things:
+
+- **Starting point:** Suppose 45% of employees complete their mandatory training on time today.
+- **Target:** The organization wants 80%.
+- **Date:** It should reach the target within six months of go-live.
+- **Owner:** The HR head is accountable for the result.
+
+Now the organization can tell whether the LMS made a difference.
 
 ## 4. What Does a Project Manager Actually Manage?
 
@@ -111,6 +124,8 @@ These areas do not operate independently. A change in one can affect several oth
 
 For example, a stakeholder requesting additional LMS features may increase the project scope, extend the schedule, require additional resources, and affect the budget.
 
+{% include diagrams/change-effects.html %}
+
 The Project Manager must understand these relationships and make informed decisions.
 
 ## 5. The Project Manager: From Coordinator to Value Enabler
@@ -124,6 +139,14 @@ A better Project Manager asks:
 > "Is the task contributing to the project objective?"
 
 The difference may appear small, but it changes how projects are managed.
+
+Here is how it sounds on the LMS project:
+
+| Situation | Task question | Value question |
+|---|---|---|
+| The course module is built | Is it finished? | Can an employee find and complete a course? |
+| Training sessions are held | How many people attended? | Can they use the LMS without help? |
+| The dashboard is live | Was it delivered on time? | Which decisions do managers make with it? |
 
 The role requires a combination of leadership, communication, planning, analytical thinking, problem-solving, and decision-making.
 
@@ -151,6 +174,16 @@ The PMBOK approach helps Project Managers think systematically about:
 - Measuring performance.
 - Adapting to change.
 
+**What does tailoring look like?**
+
+The same practices can be light on a small project and detailed on a large one.
+
+| Practice | Small website update | LMS for 10,000 employees |
+|---|---|---|
+| Planning | A one-page plan | A full plan with formal approvals |
+| Risks | A short list, reviewed weekly | A risk register with named owners |
+| Reporting | A short weekly message | A dashboard and steering meetings |
+
 The objective is not to follow a framework blindly. It is to use the right practices to achieve better project outcomes.
 
 ## 7. When Can We Actually Call a Project Successful?
@@ -168,6 +201,16 @@ Consider these questions:
 These questions encourage us to look beyond traditional project constraints.
 
 Time, cost, and scope remain important. However, they are not the entire definition of success.
+
+{% include diagrams/success-matrix.html %}
+
+Not all of this can be judged on the day of go-live. For the LMS, the checks could be spread over time:
+
+- **At closure:** Were the agreed deliverables accepted?
+- **After three months:** Are employees using the LMS regularly?
+- **After six to twelve months:** Has on-time training improved, and do managers use the reports?
+
+The project team may have moved on by then, so agree early who will do the later checks.
 
 **True project success is about delivering the agreed outputs while creating meaningful value for the organization and its stakeholders.**
 
@@ -187,5 +230,12 @@ Imagine your organization has successfully implemented a new software applicatio
 However, employees are not using it, and management is not seeing the expected business benefits.
 
 **Would you consider this a successful project? Why or why not?**
+
+Before you answer, think about these points:
+
+- Who defined success at the start, and was it written down?
+- Did anyone ask the employees what they needed?
+- Who was responsible for adoption: the project team, or the business?
+- What could still be done to recover the value?
 
 Share your perspective in the comments on LinkedIn.
