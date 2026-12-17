@@ -2,8 +2,11 @@
 <html lang="en">
 <head>{% include head.html %}</head>
 <body class="home">
-{% assign episodes = site.pages | where: "section", "episodes" | sort: "number" | reverse %}
-{% assign quizzes = site.pages | where: "section", "exam-prep" | sort: "number" | reverse %}
+{% assign lessons = site.pages | where: "section", "episodes" | sort: "number" %}
+{% assign episodes = lessons | reverse %}
+{% assign all_quizzes = site.pages | where: "section", "exam-prep" | sort: "number" %}
+{% assign quizzes = all_quizzes | reverse %}
+{% assign first_lesson = lessons | first %}
 {% assign latest = episodes | first %}
 {% assign quiz = quizzes | first %}
   {% include header.html %}
@@ -12,24 +15,98 @@
       <div class="wrap-wide home-grid">
         <div>
           <h1>Learn project management the way it really works.</h1>
-          <p class="lead">Clear lessons, practice questions and real project experience, from PMBOK principles to the working day.</p>
+          <p class="lead">Clear lessons, practice questions and real project experience. Every episode adds a floor to this building. Read one, and its lights come on.</p>
           <p class="actions">
-            {% if latest %}<a class="button" href="{{ latest.url | relative_url }}">Read Episode {{ latest.number }}</a>{% endif %}
-            {% if quiz %}<a class="button button-plain" href="{{ quiz.url | relative_url }}">Take a quiz</a>{% endif %}
+            <a class="button" data-continue href="{{ first_lesson.url | relative_url }}">Start with Episode {{ first_lesson.number }}</a>
+            {% if episodes.size > 1 %}<a class="button button-plain" data-latest href="{{ latest.url | relative_url }}">Latest: Episode {{ latest.number }}</a>{% endif %}
           </p>
         </div>
-        {% if quiz %}
-          {% assign quiz_parts = quiz.content | markdownify | split: '<h2' %}
-          {% assign q = quiz_parts[1] %}
-          {% assign q_label = q | split: '</h2>' | first | split: '>' | last %}
-        <div class="question quick tone-4">
-          <p class="quick-kicker">Try a question</p>
-          <h2>{{ q_label | remove_first: '1. ' }}</h2>
-          {{ q | split: '</h2>' | last }}
-        </div>
-        {% endif %}
+        {% include site-scene.html %}
       </div>
     </div>
+
+    <div class="plan-band">
+      <div class="wrap-wide plan-grid">
+        {% comment %} The board fills itself from the episodes and quizzes. site.js moves the notes. {% endcomment %}
+        <section class="board" aria-labelledby="board-title" data-board>
+          <div class="board-surface">
+            <div class="board-head">
+              <h2 id="board-title">Your learning board</h2>
+              <button class="board-clear" type="button" data-board-clear hidden>Clear board</button>
+            </div>
+            <div class="board-columns">
+              <div class="column" data-column="todo">
+                <h3>To do</h3>
+                <ul>
+                {% for lesson in lessons %}
+                  {% include note.html item=lesson kind="lesson" label="Episode" text=lesson.topic %}
+                  {% assign practice = all_quizzes | where: "lesson", lesson.url %}
+                  {% for p in practice %}{% include note.html item=p kind="quiz" label="Quiz" text=p.title %}{% endfor %}
+                {% endfor %}
+                </ul>
+                <p class="column-more" hidden></p>
+                <p class="column-empty" hidden>Nothing left to start. New episodes will appear here.</p>
+              </div>
+              <div class="column" data-column="doing">
+                <h3>Doing</h3>
+                <ul></ul>
+                <p class="column-more" hidden></p>
+                <p class="column-empty">Open an episode and its note moves here.</p>
+              </div>
+              <div class="column" data-column="done">
+                <h3>Done</h3>
+                <ul></ul>
+                <p class="column-more" hidden></p>
+                <p class="column-empty">Read to the end, or finish a quiz, to reach Done.</p>
+              </div>
+            </div>
+          </div>
+          <div class="board-tray" aria-hidden="true"><span class="pen pen-1"></span><span class="pen pen-2"></span><span class="pen pen-3"></span><span class="eraser"></span></div>
+        </section>
+        <div class="tally">
+          <p class="tally-count"><span data-done>0</span> of <span data-total>{{ lessons.size | plus: all_quizzes.size }}</span> done</p>
+          <div class="tally-bar" aria-hidden="true"><div data-done-bar></div></div>
+          <p>Run your learning like a project. Open an episode to start it, read to the end to finish it, then test yourself with its quiz. Your progress is saved only in this browser.</p>
+        </div>
+      </div>
+    </div>
+
+    {% if quiz %}
+    <section class="challenge tone-4" aria-labelledby="challenge-title">
+      <div class="wrap-wide challenge-grid">
+        <div>
+          <h2 id="challenge-title">Can you answer this one?</h2>
+          <p>The explanation appears as soon as you choose an answer. These questions come from Quiz {{ quiz.number }}, {{ quiz.title | smartify }}.</p>
+          <p><a class="button button-light" href="{{ quiz.url | relative_url }}">Take the full quiz</a></p>
+        </div>
+        <div class="quick" data-deck>
+          {% assign quiz_parts = quiz.content | markdownify | split: '<h2' %}
+          {% for part in quiz_parts offset: 1 %}
+          {% assign label = part | split: '</h2>' | first | split: '>' | last %}
+          {% assign prefix = label | split: '. ' | first | append: '. ' %}
+          <div class="question"{% unless forloop.first %} hidden{% endunless %}>
+            <h3 tabindex="-1">{{ label | remove_first: prefix }}</h3>
+            {{ part | split: '</h2>' | last }}
+          </div>
+          {% endfor %}
+          <button class="quick-next" type="button" data-next-question hidden>Try another question</button>
+        </div>
+      </div>
+    </section>
+    {% endif %}
+
+    <section class="wrap-wide latest tone-1" aria-labelledby="latest-title">
+      <div class="latest-head">
+        <h2 id="latest-title">Latest episodes</h2>
+        <a href="{{ '/episodes/' | relative_url }}">See all episodes</a>
+      </div>
+      <div class="latest-grid">
+        <ul class="entries entries-main">{% for item in episodes limit: 1 %}{% include card.html item=item label="Episode" %}{% endfor %}</ul>
+        <div class="latest-side">
+          {% if episodes.size > 1 %}<ul class="entries">{% for item in episodes limit: 1 offset: 1 %}{% include card.html item=item label="Episode" %}{% endfor %}</ul>{% endif %}
+        </div>
+      </div>
+    </section>
 
     <section class="wrap-wide paths-block" aria-labelledby="paths-title">
       <h2 id="paths-title">Choose how you want to learn</h2>
@@ -43,11 +120,6 @@
         </li>
       {% endfor %}
       </ul>
-    </section>
-
-    <section class="wrap-wide latest tone-1" aria-labelledby="latest-title">
-      <h2 id="latest-title">Latest episodes</h2>
-      <ul class="entries">{% for item in episodes limit: 3 %}{% include card.html item=item label="Episode" %}{% endfor %}</ul>
     </section>
   </main>
   {% include footer.html %}

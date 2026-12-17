@@ -74,6 +74,106 @@
     update();
   }
 
+  // Learning progress: kept only in this browser, shown on the home page board
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem('progress')) || {}; } catch (e) {}
+  function saveProgress(key, state, score, total) {
+    var was = saved[key] || {};
+    var next = { state: was.state === 'done' ? 'done' : state };
+    if (total) { next.score = Math.max(score, was.score || 0); next.total = total; }
+    else if (was.total) { next.score = was.score; next.total = was.total; }
+    saved[key] = next;
+    try { localStorage.setItem('progress', JSON.stringify(saved)); } catch (e) {}
+  }
+
+  var lesson = document.body.dataset.lesson;
+  if (lesson) {
+    saveProgress(lesson, 'doing');
+    // Reaching the end of the article text counts as reading it
+    var finish = function () {
+      if (document.querySelector('article').getBoundingClientRect().bottom > window.innerHeight * 1.3) return;
+      saveProgress(lesson, 'done');
+      window.removeEventListener('scroll', finish);
+    };
+    window.addEventListener('scroll', finish, { passive: true });
+  }
+
+  var board = document.querySelector('[data-board]');
+  if (board) {
+    var notes = Array.from(board.querySelectorAll('.note'));
+    var clear = board.querySelector('[data-board-clear]');
+    var go = document.querySelector('[data-continue]');
+    var newest = document.querySelector('[data-latest]');
+    var start = { href: go.href, text: go.textContent };
+    var drawBoard = function () {
+      var used = false;
+      notes.forEach(function (note) {
+        var p = saved[note.dataset.key] || {};
+        var state = p.state === 'done' || p.state === 'doing' ? p.state : 'todo';
+        if (state !== 'todo') used = true;
+        board.querySelector('[data-column="' + state + '"] ul').append(note);
+        var score = note.querySelector('.note-score');
+        score.hidden = !p.total;
+        score.textContent = p.total ? p.score + ' out of ' + p.total : '';
+      });
+      board.querySelectorAll('.column').forEach(function (column) {
+        var count = column.querySelectorAll('.note').length;
+        var more = column.querySelector('.column-more');
+        column.querySelector('.column-empty').hidden = count > 0;
+        more.hidden = count <= 3; // the stylesheet shows three notes in a column
+        more.textContent = 'and ' + (count - 3) + ' more';
+      });
+      clear.hidden = !used;
+      var done = board.querySelectorAll('[data-column="done"] .note').length;
+      document.querySelector('[data-done]').textContent = done;
+      document.querySelector('[data-total]').textContent = notes.length;
+      document.querySelector('[data-done-bar]').style.width = 100 * done / notes.length + '%';
+      document.querySelectorAll('[data-floor]').forEach(function (floor) {
+        var state = (saved[floor.dataset.floor] || {}).state;
+        floor.classList.toggle('is-doing', state === 'doing');
+        floor.classList.toggle('is-done', state === 'done');
+        floor.querySelector('[data-floor-state]').textContent = state === 'done' ? ', read' : state === 'doing' ? ', started' : '';
+      });
+      var next = board.querySelector('[data-column="doing"] .note a') || board.querySelector('[data-column="todo"] .note a');
+      go.href = used && next ? next.href : start.href;
+      go.textContent = used && next ? 'Continue with ' + next.querySelector('.note-kind').textContent : start.text;
+      if (newest) newest.hidden = newest.href === go.href;
+    };
+    clear.addEventListener('click', function () {
+      saved = {};
+      try { localStorage.removeItem('progress'); } catch (e) {}
+      var order = board.querySelector('[data-column="todo"] ul');
+      notes.forEach(function (note) { order.append(note); });
+      drawBoard();
+      board.querySelector('.note a').focus({ preventScroll: true });
+    });
+    drawBoard();
+    // Coming back with the browser's Back button can show a stored copy of this page
+    window.addEventListener('pageshow', function (e) {
+      if (!e.persisted) return;
+      try { saved = JSON.parse(localStorage.getItem('progress')) || {}; } catch (err) {}
+      drawBoard();
+    });
+  }
+
+  // Home page questions: a different one each day, and a button for the next
+  var deck = document.querySelector('[data-deck]');
+  if (deck) {
+    var cards = Array.from(deck.querySelectorAll('.question'));
+    var now = new Date();
+    var shown = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5) % cards.length;
+    var showCard = function () { cards.forEach(function (c, i) { c.hidden = i !== shown; }); };
+    var another = deck.querySelector('[data-next-question]');
+    showCard();
+    another.hidden = cards.length < 2;
+    another.addEventListener('click', function () {
+      shown = (shown + 1) % cards.length;
+      showCard();
+      cards[shown].querySelector('h3').focus({ preventScroll: true });
+      if (deck.getBoundingClientRect().top < 0) deck.scrollIntoView();
+    });
+  }
+
   // Practice questions: turns a markdown checklist into clickable answers
   var answered = 0, correct = 0, resets = [];
   var questions = document.querySelectorAll('.question');
@@ -115,6 +215,10 @@
         done = true;
         answered++;
         if (isCorrect) correct++;
+        if (document.body.dataset.quiz) {
+          if (answered === questions.length) saveProgress(document.body.dataset.quiz, 'done', correct, questions.length);
+          else saveProgress(document.body.dataset.quiz, 'doing');
+        }
         options.forEach(function (o) {
           o.el.setAttribute('aria-disabled', 'true');
           if (o.isCorrect) { o.el.classList.add('is-correct'); o.note.textContent = 'Correct answer'; }

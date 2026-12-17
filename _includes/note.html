@@ -1,0 +1,8 @@
+{% assign n = include.item %}
+<li class="note note-{{ include.kind }}" data-key="{{ n.url }}">
+  <a href="{{ n.url | relative_url }}">
+    <span class="note-kind">{{ include.label }} {{ n.number }}</span>
+    <span class="note-title">{{ include.text | smartify }}</span>
+    <span class="note-score" hidden></span>
+  </a>
+</li>

@@ -3,7 +3,7 @@ layout: page
 title: "Privacy Notice"
 description: "What Project Management Unplugged does, and does not do, with personal data."
 permalink: /privacy/
-updated: "16 December 2026"
+updated: "17 December 2026"
 ---
 You can read everything on this website without giving your name, email address or any other personal details. This notice explains what happens when you visit, with India's Digital Personal Data Protection Act, 2023 (DPDP Act) in mind.
 
@@ -18,7 +18,9 @@ You can read everything on this website without giving your name, email address 
 
 If you use the dark or light mode button, your choice is saved in your browser so the website can remember it. It is not sent to the author. You can remove it by clearing this website's data in your browser.
 
-Your quiz answers are not saved or sent anywhere. They disappear when you close or reload the page.
+The learning board on the home page remembers which episodes and quizzes you have opened or finished, and your best quiz scores. This is saved only in your browser and is never sent to the author. Choose "Clear board" on the home page to delete it.
+
+The answers you choose in a quiz are not saved or sent anywhere. They disappear when you close or reload the page.
 
 ## The visitor counter
 

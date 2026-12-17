@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>{% include head.html %}</head>
-<body>
+<body data-quiz="{{ page.url }}">
 {% assign parts = content | split: '<h2' %}
 {% assign total = parts.size | minus: 1 %}
   {% include header.html %}
