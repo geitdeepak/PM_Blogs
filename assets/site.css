@@ -450,23 +450,47 @@ h1 { margin: 0 0 1.1rem; font-size: clamp(1.95rem, 6vw, 3.3rem); font-weight: 70
 .simple li::marker { color: var(--ct); }
 
 /* Footer */
-.site-foot { margin-top: 4.5rem; padding: 2.5rem 0 3rem; background: var(--navy); color: #fff; font-size: 1.05rem; line-height: 1.55; }
-[data-theme="dark"] .site-foot { background: #0c0e1f; }
-.site-foot p { margin: 0 0 .25rem; }
-.site-foot .foot-name { font: 700 1.25rem/1.4 var(--display); }
-.visitors { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; margin-top: 1.5rem; }
+.site-foot { --foot: #1b1f3b; --button: var(--yellow); --button-ink: var(--navy); --button-hover: #ffe07a; position: relative; margin-top: 10rem; background: var(--foot); color: #fff; font-size: 1.05rem; line-height: 1.5; }
+[data-theme="dark"] .site-foot { --foot: #0c0e1f; }
+.site-foot::before { content: ""; position: absolute; inset: auto 0 calc(100% - 1px); height: 6.5rem; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 200'%3E%3Cpath fill='%231b1f3b' d='M0 200V120h50V80h70v50h30V60h20V40h8v20h42v80h40V96l40-22v66h36V50h74v60h30V24h60v96h44V88h62v52h30V66l34-18 34 18v74h46V100h50v40h40V72h60v58h32v70z'/%3E%3C/svg%3E") repeat-x left bottom / auto 100%; }
+[data-theme="dark"] .site-foot::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 200'%3E%3Cpath fill='%230c0e1f' d='M0 200V120h50V80h70v50h30V60h20V40h8v20h42v80h40V96l40-22v66h36V50h74v60h30V24h60v96h44V88h62v52h30V66l34-18 34 18v74h46V100h50v40h40V72h60v58h32v70z'/%3E%3C/svg%3E"); }
+.site-foot p { margin: 0; }
+.site-foot a:focus-visible { outline-color: #fff; }
+.foot-grid { display: grid; gap: 2.5rem; padding-top: 2rem; }
+
+/* The information board stands on two posts beside the project manager */
+.foot-sign { --trousers: #6d78b5; order: 2; position: relative; padding: 0 4.6rem 3rem 0; }
+.foot-sign::before { content: ""; position: absolute; inset: 1rem 4.6rem 0 0; background: linear-gradient(90deg, transparent 12%, #8f97ba 12% calc(12% + .8rem), transparent 0 calc(88% - .8rem), #8f97ba 0 88%, transparent 0); }
+.foot-sign .manager { position: absolute; right: -.4rem; bottom: -3px; width: 4.6rem; height: auto; }
+.sign { position: relative; overflow: hidden; background: #fff; color: var(--navy); border: 5px solid var(--yellow); border-radius: 8px; }
+.sign-head { padding: .9rem 1.1rem 1rem; background: var(--yellow); }
+.foot-name { font: 700 1.35rem/1.3 var(--display); }
+.sign dl { margin: 0; padding: .3rem 1.1rem .5rem; }
+.sign dl > div { padding: .65rem 0; }
+.sign dl > div + div { border-top: 1px solid #d5daec; }
+.sign dt { color: #555b7a; font-size: 1rem; }
+.sign dt::first-letter { text-transform: uppercase; }
+.sign dd { margin: 0; font: 500 1.08rem/1.4 var(--display); }
 .visitors[hidden] { display: none; }
-.visitors-digits { display: flex; align-items: flex-end; gap: .25rem; }
-.digit { display: grid; place-items: center; width: 2.1rem; height: 2.7rem; border-radius: 6px; background: var(--yellow); color: var(--navy); font: 700 1.5rem/1 var(--display); }
-.comma { font: 700 1.5rem/1 var(--display); color: var(--yellow); }
-.visitors-label { font: 500 1.1rem/1.4 var(--display); }
-.site-foot .foot-credit { margin-top: 1.25rem; font-size: 1.15rem; }
+.visitors-digits { display: flex; align-items: flex-end; gap: .25rem; margin: .15rem 0; }
+.digit { display: grid; place-items: center; width: 2.1rem; height: 2.7rem; border-radius: 5px; background: linear-gradient(transparent calc(50% - 1px), rgba(255, 255, 255, .3) 0 calc(50% + 1px), transparent 0) var(--navy); color: #fff; font: 700 1.5rem/1 var(--display); }
+.comma { font: 700 1.5rem/1 var(--display); }
+
+.foot-side { order: 1; }
+.foot-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+.foot-side h2 { margin: 0 0 .4rem; font-size: 1.2rem; line-height: 1.4; }
+.foot-nav ul { margin: 0; padding: 0; list-style: none; }
+.foot-nav a { display: inline-flex; align-items: center; min-height: 44px; color: #fff; font-size: 1.1rem; text-decoration-color: #7d87bd; text-underline-offset: .3em; }
+.foot-nav a:hover, .foot-links a:hover { text-decoration-color: currentColor; text-decoration-thickness: 2px; }
+.foot-share { margin-top: 1.75rem; }
+.foot-share h2 { margin-bottom: .9rem; }
+
+/* Below the ground line: the legal notes */
+.foot-ground { padding: 1.5rem 0 2rem; border-top: .7rem solid transparent; background: linear-gradient(#11142a, #11142a) padding-box, repeating-linear-gradient(-45deg, #1b1f3b 0 16px, #ffcf33 16px 32px) border-box; background-color: #11142a; color: #c6cbe6; }
+[data-theme="dark"] .foot-ground { background-image: linear-gradient(#070814, #070814), repeating-linear-gradient(-45deg, #0c0e1f 0 16px, #ffcf33 16px 32px); background-color: #070814; }
+.foot-legal { display: grid; gap: 1rem; font-size: 1rem; line-height: 1.55; }
 .foot-links { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
-.site-foot .foot-links { margin-top: .75rem; }
 .foot-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--yellow); text-underline-offset: .25em; }
-.site-foot a:focus-visible { outline-color: var(--yellow); }
-.site-foot .foot-links + .foot-note { margin-top: .25rem; }
-.site-foot .foot-note { max-width: 44rem; margin-top: 1.25rem; color: #c6cbe6; font-size: 1rem; }
 
 @media (min-width: 45rem) {
   h1 { text-wrap: balance; }
@@ -499,6 +523,16 @@ h1 { margin: 0 0 1.1rem; font-size: clamp(1.95rem, 6vw, 3.3rem); font-weight: 70
   .js .site-menu { display: flex; }
   .topbar-inner { gap: 0 1.5rem; }
   .home .hero { padding: 2.5rem 0 1.75rem; }
+  .foot-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 4rem; }
+  .foot-sign { order: 0; padding: 0 8rem 3.5rem 0; }
+  .foot-sign::before { right: 8rem; }
+  .foot-sign .manager { right: .5rem; width: 6.8rem; }
+  .sign-head { padding: 1.1rem 1.5rem 1.2rem; }
+  .sign dl { padding: .5rem 1.5rem .7rem; }
+  .sign dl > div { display: grid; grid-template-columns: 12.4rem 1fr; align-items: center; }
+  .foot-side { order: 0; align-self: center; padding-bottom: 3rem; }
+  .foot-share { margin-top: 2.25rem; }
+  .foot-legal { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 4rem; }
   .home-grid > div:first-child { align-self: center; padding-bottom: 4rem; }
   .home-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 3.5rem; align-items: end; }
   .home h1 { font-size: 3.2rem; }

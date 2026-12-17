@@ -1,16 +1,65 @@
+{% comment %} A building site's information board. The numbers update themselves. {% endcomment %}
+{% assign foot_episodes = site.pages | where: "section", "episodes" | sort: "number" | reverse %}
+{% assign foot_quizzes = site.pages | where: "section", "exam-prep" | sort: "number" | reverse %}
+{% assign foot_latest = foot_episodes | first %}
+{% assign foot_quiz = foot_quizzes | first %}
 <footer class="site-foot">
-  <div class="wrap-wide">
-    <p class="foot-name">{{ site.title }}</p>
-    <p>{{ site.description }}</p>
-    {% if site.counter_id %}
-    <div class="visitors" data-counter="{{ site.counter_id }}" hidden>
-      <span class="visitors-digits" aria-hidden="true"></span>
-      <span class="visitors-label"><span class="visually-hidden" data-counter-text></span><span data-counter-label>visitors so far</span></span>
+  <div class="wrap-wide foot-grid">
+    <div class="foot-sign">
+      <div class="sign">
+        <div class="sign-head">
+          <p class="foot-name">{{ site.title }}</p>
+          <p>{{ site.description }}</p>
+        </div>
+        <dl>
+          <div><dt>Developed &amp; Published by</dt><dd><strong>{{ site.author }}</strong>, {{ site.author_role }}</dd></div>
+          <div><dt>Built so far</dt><dd>{{ foot_episodes.size }} episode{% if foot_episodes.size != 1 %}s{% endif %} and {{ foot_quizzes.size }} quiz{% if foot_quizzes.size != 1 %}zes{% endif %}</dd></div>
+          {% if foot_latest.next_episode %}<div><dt>Coming next</dt><dd>{{ foot_latest.next_episode | smartify }}</dd></div>{% endif %}
+          {% if site.counter_id %}
+          <div class="visitors" data-counter="{{ site.counter_id }}" hidden>
+            <dt data-counter-label>visitors so far</dt>
+            <dd><span class="visitors-digits" aria-hidden="true"></span><span class="visually-hidden" data-counter-text></span></dd>
+          </div>
+          {% endif %}
+        </dl>
+      </div>
+      {% include manager.html %}
     </div>
-    {% endif %}
-    <p class="foot-credit">Developed &amp; Published by <strong>{{ site.author }}</strong>, {{ site.author_role }}</p>
-    <p class="foot-note">This content is for learning only and reflects the author's personal views. PMI, PMP and PMBOK are registered marks of the Project Management Institute, Inc. This independent website is not affiliated with or endorsed by PMI.</p>
-    <p class="foot-links"><a href="{{ '/disclaimer/' | relative_url }}">Disclaimer</a> <a href="{{ '/privacy/' | relative_url }}">Privacy notice</a></p>
-    <p class="foot-note">&copy; 2026 {{ site.author }}</p>
+
+    <div class="foot-side">
+      <nav class="foot-nav" aria-label="Footer">
+        <div>
+          <h2>Explore</h2>
+          <ul>
+            <li><a href="{{ '/' | relative_url }}">Home</a></li>
+            {% for s in site.data.sections %}
+              {% assign foot_found = site.pages | where: "section", s.key %}
+              {% if foot_found.size > 0 %}<li><a href="{{ s.url | relative_url }}">{{ s.title }}</a></li>{% endif %}
+            {% endfor %}
+          </ul>
+        </div>
+        <div>
+          <h2>Newest</h2>
+          <ul>
+            {% if foot_latest %}<li><a href="{{ foot_latest.url | relative_url }}">Episode {{ foot_latest.number }}</a></li>{% endif %}
+            {% if foot_quiz %}<li><a href="{{ foot_quiz.url | relative_url }}">Quiz {{ foot_quiz.number }}</a></li>{% endif %}
+          </ul>
+        </div>
+      </nav>
+      <div class="foot-share">
+        <h2>Know someone who would find this useful?</h2>
+        <a class="button" href="https://www.linkedin.com/sharing/share-offsite/?url={{ page.url | absolute_url | url_encode }}" target="_blank" rel="noopener">Share on LinkedIn</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot-ground">
+    <div class="wrap-wide foot-legal">
+      <p>This content is for learning only and reflects the author's personal views. PMI, PMP and PMBOK are registered marks of the Project Management Institute, Inc. This independent website is not affiliated with or endorsed by PMI.</p>
+      <div>
+        <p class="foot-links"><a href="{{ '/disclaimer/' | relative_url }}">Disclaimer</a> <a href="{{ '/privacy/' | relative_url }}">Privacy notice</a></p>
+        <p>&copy; 2026 {{ site.author }}</p>
+      </div>
+    </div>
   </div>
 </footer>
