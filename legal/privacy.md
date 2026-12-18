@@ -3,7 +3,7 @@ layout: page
 title: "Privacy Notice"
 description: "What Project Management Unplugged does, and does not do, with personal data."
 permalink: /privacy/
-updated: "17 December 2026"
+updated: "18 December 2026"
 ---
 You can read everything on this website without giving your name, email address or any other personal details. This notice explains what happens when you visit, with India's Digital Personal Data Protection Act, 2023 (DPDP Act) in mind.
 
@@ -26,7 +26,7 @@ The answers you choose in a quiz are not saved or sent anywhere. They disappear 
 
 The footer shows roughly how many people have visited. The number is kept by [Abacus](https://github.com/JasonLovesDoggo/abacus), a free outside counting service. Your browser contacts it when you open a page, so it receives your IP address, as any website you connect to does. This website does not send it your name, the page you are reading or anything else about you.
 
-The author sees only the total, the same number you see. Your browser also keeps a small "counted" note so that you are counted once. Clearing this website's data removes it. If your browser sends a Global Privacy Control signal, the counter is switched off for you.
+The author sees only the total, the same number you see. Your browser also keeps a small "counted" note so that you are counted once, and the last total it received, so the number can still be shown when the service is slow. Clearing this website's data removes both. If your browser sends a Global Privacy Control signal, the counter is switched off for you.
 
 ## What GitHub records
 

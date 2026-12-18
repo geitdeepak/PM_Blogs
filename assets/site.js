@@ -13,7 +13,8 @@
   });
   labelTheme();
 
-  // Visitor counter: each browser is counted once, then the number refreshes every minute
+  // Visitor counter: each browser is counted once, then the number refreshes every minute.
+  // The service is sometimes slow or down, so the last number is kept and it tries again.
   var counter = document.querySelector('[data-counter]');
   if (counter && window.fetch && !navigator.globalPrivacyControl) {
     var showCount = function (value) {
@@ -30,6 +31,12 @@
       counter.querySelector('[data-counter-label]').textContent = Number(value) === 1 ? 'visitor so far' : 'visitors so far';
       counter.hidden = false;
     };
+    var retries = [5000, 15000], haveCount = false;
+    var showSaved = function () {
+      var saved = null;
+      try { saved = localStorage.getItem('visitors'); } catch (e) {}
+      if (/^\d+$/.test(saved || '')) { haveCount = true; showCount(saved); }
+    };
     var loadCount = function () {
       var counted = true;
       // If the browser cannot remember the visit, only read the number
@@ -41,9 +48,19 @@
         return r.json();
       }).then(function (data) {
         if (!counted) { try { localStorage.setItem('counted', 'yes'); } catch (e) {} }
+        try { localStorage.setItem('visitors', data.value); } catch (e) {}
+        haveCount = true;
         showCount(data.value);
-      }).catch(function () { /* the counter stays hidden or keeps its last number */ });
+      }).catch(function () {
+        if (!haveCount) {
+          counter.querySelector('.visitors-digits').textContent = 'Updating\u2026';
+          counter.querySelector('[data-counter-text]').textContent = 'Updating';
+          counter.hidden = false;
+        }
+        if (retries.length) setTimeout(loadCount, retries.shift());
+      });
     };
+    showSaved();
     loadCount();
     setInterval(function () { if (!document.hidden) loadCount(); }, 60000);
   }
