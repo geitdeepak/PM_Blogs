@@ -5,8 +5,8 @@ section: episodes
 number: "03"
 topic: "The Project Life Cycle"
 permalink: /episode-03/
-image: /blogs/episode-03/images/cover.png
-image_alt: "A Project Manager points to a project timeline on a large screen while three colleagues follow along around a meeting table"
+image: /blogs/episode-03/images/cover-illustration.png
+image_alt: "Illustration in four scenes: a person with an idea, a Project Manager with a project plan, a developer at a laptop, and a finished product handed to the client. Monitor and control runs underneath all four."
 quiz: /exam-prep/quiz-03/
 next_episode: "Episode 04: The Role of a Project Manager: Responsibilities, Skills and Challenges"
 ---

@@ -162,7 +162,7 @@ h1 { margin: 0 0 1.1rem; font-size: clamp(1.95rem, 6vw, 3.3rem); font-weight: 70
 
 /* Cover: the slight zoom trims the pale edge of screenshot images */
 .cover { width: calc(100% - 2.5rem); max-width: 60rem; margin: -6rem auto 2.5rem; overflow: hidden; border-radius: 14px; }
-.cover img { display: block; width: 100%; height: auto; transform: scale(1.025); }
+.cover img { display: block; width: 100%; height: auto; }
 
 /* image_fit: whole is for pictures with text in them, which must not be cropped */
 .cover-whole img { transform: none; }
@@ -400,8 +400,8 @@ h1 { margin: 0 0 1.1rem; font-size: clamp(1.95rem, 6vw, 3.3rem); font-weight: 70
 .entry .entry-image-whole img { object-fit: contain; transform: none; }
 .listing { padding-top: 2.5rem; }
 .entry { position: relative; background: var(--t); border-radius: 14px; }
-.entry-image { overflow: hidden; border-radius: 14px 14px 0 0; }
-.entry-image img { display: block; width: 100%; height: 100%; aspect-ratio: 16 / 9; object-fit: cover; transform: scale(1.04); }
+.entry-image { overflow: hidden; background: var(--navy); border-radius: 14px 14px 0 0; }
+.entry-image img { display: block; width: 100%; height: 100%; aspect-ratio: 40 / 21; object-fit: contain; }
 .entry-text { padding: 1.5rem; }
 .entry p { margin: 0; line-height: 1.55; }
 .entry .entry-number { margin-bottom: .4rem; color: var(--ct); font: 700 1rem/1.4 var(--display); }

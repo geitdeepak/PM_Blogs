@@ -5,9 +5,8 @@ section: episodes
 number: "02"
 topic: "Projects and Operations"
 permalink: /episode-02/
-image: /blogs/episode-02/images/cover.png
-image_alt: "Project vs Operations. On the left, a team plans at a sprint board: build, transform, deliver. On the right, a team monitors systems in a control room: run, maintain, improve."
-image_fit: whole
+image: /blogs/episode-02/images/cover-illustration.png
+image_alt: "Illustration in two halves. On the left, two colleagues high-five beside a finished project board and a finish flag: a project ends. On the right, two support staff with headsets look after a live service: operations continue."
 quiz: /exam-prep/quiz-02/
 next_episode: "Episode 03: Project Life Cycle: From Idea to Successful Delivery"
 next_url: /episode-03/

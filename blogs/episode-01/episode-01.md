@@ -6,8 +6,8 @@ number: "01"
 topic: "The Fundamentals of Project Management"
 permalink: /episode-01/
 redirect_from: /blogs/episode-01-project-management-fundamentals/
-image: /blogs/episode-01/images/cover.png
-image_alt: "A project team planning around a whiteboard that shows a project timeline, tasks, resources and goals"
+image: /blogs/episode-01/images/cover-illustration.png
+image_alt: "Illustration: a Project Manager in an office points from a finished task list to a chart marked Outcome reached, while three team members celebrate at a table"
 quiz: /exam-prep/quiz-01/
 next_episode: "Episode 02: Project vs Operations: Understanding the Difference"
 next_url: /episode-02/
