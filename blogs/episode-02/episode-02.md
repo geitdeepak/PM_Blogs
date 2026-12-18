@@ -10,6 +10,7 @@ image_alt: "Project vs Operations. On the left, a team plans at a sprint board: 
 image_fit: whole
 quiz: /exam-prep/quiz-02/
 next_episode: "Episode 03: Project Life Cycle: From Idea to Successful Delivery"
+next_url: /episode-03/
 ---
 Imagine an IT department responsible for maintaining an organization's Learning Management System (LMS).
 
