@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>{% include head.html %}</head>
-<body data-lesson="{{ page.url }}">
+<body{% if page.section == "episodes" %} data-lesson="{{ page.url }}"{% endif %}>
 {% comment %}
   The text is split at each "## heading", so every section gets its own colour
   and the reading plan is built automatically. Writers only edit markdown.
@@ -21,17 +21,18 @@
   <main id="main" tabindex="-1">
     <div class="hero{% if page.image %} hero-cover{% endif %}">
       <div class="wrap">
-        <p class="episode-number">{{ sec.item }} {{ page.number }}</p>
+        <p class="episode-number">{% if page.stage %}{{ page.stage | capitalize }}{% else %}{{ sec.item }}{% endif %} {{ page.number }}{% if page.stage %}: {{ page.topic }}{% endif %}</p>
         <h1>{{ page.title | smartify }}</h1>
         <p class="meta">{{ page.topic }} &middot; <span class="nowrap">{{ words | divided_by: 200 | at_least: 1 }} min read</span></p>
         <p class="byline">By {{ site.author }}, {{ site.author_role }}</p>
       </div>
     </div>
 
-    {% if page.image %}<div class="cover{% if page.image_fit == "whole" %} cover-whole{% endif %}"><img src="{{ page.image | relative_url }}" alt="{{ page.image_alt | escape }}"></div>{% endif %}
+    {% if page.image %}<div class="cover{% if page.image_fit == "whole" %} cover-whole{% endif %}"><img src="{{ page.image | relative_url }}" alt="{{ page.image_alt | escape }}"></div>{% if page.image_credit %}<p class="cover-credit">Image{% if page.image_credit_2 %}s{% endif %}: {% if page.image_credit_url %}<a href="{{ page.image_credit_url }}" target="_blank" rel="noopener">{{ page.image_credit }}</a>{% else %}{{ page.image_credit }}{% endif %}{% if page.image_credit_2 %}, <a href="{{ page.image_credit_2_url }}" target="_blank" rel="noopener">{{ page.image_credit_2 }}</a>{% endif %}</p>{% endif %}{% endif %}
 
     <article class="wrap prose">
       <div class="intro">{{ parts[0] }}</div>
+      {% if page.section == "toolkit" %}{% include own-format.html %}{% endif %}
 
       <nav id="plan" class="plan" aria-labelledby="plan-title">
         <h2 id="plan-title">Your reading plan</h2>

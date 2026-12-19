@@ -1,0 +1,30 @@
+# The four project stages on the PM Toolkit page.
+# A tool joins a stage with "stage: run" in its own page.
+# When a planned tool is ready, remove its name from "planned".
+- key: start
+  title: Start
+  tone: 1
+  says: We have an idea. What now?
+  blurb: Agree the goal, the people and the way of working.
+  planned: Stakeholder and communication plan, Choose your approach
+
+- key: plan
+  title: Plan
+  tone: 4
+  says: Who does what, and by when?
+  blurb: Split the work, estimate it, and give every task an owner.
+  planned: Work breakdown (WBS), Estimation sheet, Prioritization (MoSCoW), Project schedule
+
+- key: run
+  title: Run
+  tone: 5
+  says: Work has started. Are we still on track?
+  blurb: See problems early, report honestly, and handle changes calmly.
+  planned: Budget tracker, Meeting notes and action list
+
+- key: finish
+  title: Finish
+  tone: 3
+  says: We are nearly done. What is missing?
+  blurb: Check the result, hand it over, and learn for next time.
+  planned: User acceptance test (UAT) checklist

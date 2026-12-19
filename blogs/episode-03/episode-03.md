@@ -9,6 +9,7 @@ image: /blogs/episode-03/images/cover-illustration.png
 image_alt: "Illustration in four scenes: a person with an idea, a Project Manager with a project plan, a developer at a laptop, and a finished product handed to the client. Monitor and control runs underneath all four."
 quiz: /exam-prep/quiz-03/
 next_episode: "Episode 04: The Role of a Project Manager: Responsibilities, Skills and Challenges"
+next_url: /episode-04/
 ---
 Every successful project begins with an idea.
 

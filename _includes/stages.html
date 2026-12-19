@@ -1,0 +1,17 @@
+<section class="rail" data-rail aria-labelledby="rail-title">
+<h2 id="rail-title">All aboard! Where is your project today?</h2>
+<p class="rail-intro">Every project travels from Start to Finish. Choose a station, and the train takes you to its tools.</p>
+<ol class="stations">{% for stage in site.data.stages %}{% assign tools = include.items | where: "stage", stage.key | sort: "number" %}
+<li class="station tone-{{ stage.tone }}">
+<a class="station-go" href="#{{ stage.key }}" data-says="{{ stage.says }}"><img src="{{ '/assets/cast/station-' | append: stage.key | append: '.svg' | relative_url }}" alt="" width="400" height="230"><span class="track">{% if forloop.first %}<svg class="train" viewBox="0 0 182 51" aria-hidden="true"><path d="M84 36h10v5H84z" fill="#1b1f3b"/><path d="M0 8q0-6 6-6h76q4 0 4 4v36H0z" fill="#ffcf33"/><path d="M0 31h86v6H0z" fill="#d42345"/><rect x="8" y="9" width="15" height="17" rx="3" fill="#cfeaff"/><circle cx="15.5" cy="19" r="4.500" fill="#a8683f"/><path d="M9 26q6.500-6 13 0z" fill="#ff7a2f"/><rect x="28" y="9" width="15" height="17" rx="3" fill="#cfeaff"/><circle cx="35.5" cy="19" r="4.500" fill="#e9b48d"/><path d="M29 26q6.500-6 13 0z" fill="#0f9a8a"/><rect x="48" y="9" width="15" height="17" rx="3" fill="#cfeaff"/><circle cx="55.5" cy="19" r="4.500" fill="#7b4a2b"/><path d="M49 26q6.500-6 13 0z" fill="#7a2f8f"/><circle cx="18" cy="44" r="6" fill="#1b1f3b" stroke="#8991b5" stroke-width="2"/><circle cx="66" cy="44" r="6" fill="#1b1f3b" stroke="#8991b5" stroke-width="2"/><path d="M92 8q0-6 6-6h50q22 0 30 30v10H92z" fill="#ffcf33"/><path d="M92 31h86v6H92z" fill="#d42345"/><rect x="100" y="9" width="15" height="17" rx="3" fill="#cfeaff"/><circle cx="107.5" cy="19" r="4.500" fill="#a8683f"/><path d="M101 26q6.500-6 13 0z" fill="#ff7a2f"/><rect x="120" y="9" width="15" height="17" rx="3" fill="#cfeaff"/><circle cx="127.5" cy="19" r="4.500" fill="#e9b48d"/><path d="M121 26q6.500-6 13 0z" fill="#0f9a8a"/><path d="M144 9h5q10 3 14 17H144z" fill="#cfeaff"/><circle cx="110" cy="44" r="6" fill="#1b1f3b" stroke="#8991b5" stroke-width="2"/><circle cx="158" cy="44" r="6" fill="#1b1f3b" stroke="#8991b5" stroke-width="2"/></svg>{% endif %}</span><b>{{ stage.title }}</b><span class="station-says">{{ stage.says }}</span></a>
+<ul class="stops">{% for tool in tools %}<li><a href="{{ tool.url | relative_url }}">{{ tool.topic }}</a></li>{% endfor %}{% if stage.planned %}{% assign names = stage.planned | split: ", " %}{% for name in names %}<li class="is-planned">{{ name }}<span class="visually-hidden"> (coming later)</span></li>{% endfor %}{% endif %}</ul>
+</li>{% endfor %}
+</ol>
+<p class="rail-key"><span class="stop-open">Open: click and start</span><span class="stop-planned">Coming later</span></p>
+</section>
+{% for stage in site.data.stages %}{% assign tools = include.items | where: "stage", stage.key | sort: "number" %}
+<section class="stage tone-{{ stage.tone }}" id="{{ stage.key }}" aria-labelledby="{{ stage.key }}-title">
+<h2 id="{{ stage.key }}-title" tabindex="-1">{{ stage.title }} station</h2>
+<p class="stage-blurb">{{ stage.blurb }}</p>
+{% if tools.size > 0 %}<ul class="entries">{% for item in tools %}{% include card.html item=item label=include.label %}{% endfor %}</ul>{% else %}<p class="stage-empty">This station is not open yet, but its first tools are planned. Until then, take the train to the next station.</p>{% endif %}
+</section>{% endfor %}

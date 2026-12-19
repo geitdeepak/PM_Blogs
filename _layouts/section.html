@@ -11,8 +11,10 @@
       <p class="meta">{{ sec.blurb }}</p>
     </div></div>
     <div class="wrap-wide listing tone-{{ sec.tone }}">
-      <h2 class="visually-hidden">All {{ sec.plural }}</h2>
-      {% if items.size > 0 %}
+      {% unless page.lists == "toolkit" %}<h2 class="visually-hidden">All {{ sec.plural }}</h2>{% endunless %}
+      {% if page.lists == "toolkit" and items.size > 0 %}{% include own-format.html %}{% endif %}
+      {% if page.lists == "toolkit" and items.size > 0 %}{% include stages.html items=items label=sec.item %}
+      {% elsif items.size > 0 %}
       <ul class="entries">{% for item in items %}{% include card.html item=item label=sec.item %}{% endfor %}</ul>
       {% else %}
       <p>There are no {{ sec.plural }} here yet. Start with the <a href="{{ '/episodes/' | relative_url }}">episodes</a>.</p>

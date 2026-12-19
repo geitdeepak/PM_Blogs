@@ -18,7 +18,7 @@ defaults:
     values:
       layout: article
   - scope:
-      path: "guides"
+      path: "toolkit"
     values:
       layout: article
   - scope:
@@ -34,3 +34,4 @@ defaults:
 exclude:
   - README.md
   - "blogs/*/*-linkedin.md"
+  - "toolkit/*/*-linkedin.md"

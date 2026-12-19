@@ -7,13 +7,13 @@
   tone: 1
   blurb: Short lessons that explain one project management idea at a time.
 
-- key: guides
-  title: Guides
-  url: /guides/
-  item: Guide
-  plural: guides
+- key: toolkit
+  title: PM Toolkit
+  url: /toolkit/
+  item: Tool
+  plural: tools
   tone: 3
-  blurb: Practical how-to guides you can follow on your own projects.
+  blurb: Ready-to-use tools, with a simple guide and a free template for each.
 
 - key: exam-prep
   title: Exam Prep

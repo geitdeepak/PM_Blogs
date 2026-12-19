@@ -103,6 +103,659 @@
     try { localStorage.setItem('progress', JSON.stringify(saved)); } catch (e) {}
   }
 
+  // PM Toolkit: sort the inbox. Without JavaScript the messages and answers show as a list.
+  var inbox = document.querySelector('[data-inbox]');
+  if (inbox) {
+    var TYPES = [
+      ['R', 'Risk', 'It might happen', 2, 'Ask: is it certain, or only possible?'],
+      ['A', 'Assumption', 'We believe it', 4, 'Ask: has anybody checked this?'],
+      ['I', 'Issue', 'It has happened', 5, 'Ask: has this already happened?'],
+      ['D', 'Dependency', 'We are waiting', 1, 'Ask: who are we waiting for?']
+    ];
+    var mailList = inbox.querySelector('.inbox-list');
+    var mails = Array.from(mailList.children);
+    var make = function (tag, className, text) {
+      var el = document.createElement(tag);
+      if (className) el.className = className;
+      if (text) el.textContent = text;
+      return el;
+    };
+    var mail = make('div', 'mail'), mailCount = make('p', 'mail-count'), from = make('b', 'mail-from');
+    var said = make('q'), sorts = make('div', 'sort-buttons'), reply = make('p', 'mail-reply'), next = make('button', 'button');
+    var trays = make('div', 'trays'), trayOf = {}, at = 0, firstTry = 0, missed = false;
+    said.tabIndex = -1;
+    next.type = 'button';
+    reply.setAttribute('role', 'status');
+    TYPES.forEach(function (t) {
+      var b = make('button', 'sort tone-' + t[3], t[1]);
+      b.type = 'button';
+      b.append(make('small', '', t[2]));
+      b.addEventListener('click', function () {
+        var right = mails[at].dataset.type;
+        if (t[0] !== right) {
+          missed = true;
+          b.disabled = true;
+          b.classList.add('is-out');
+          reply.textContent = 'Not this one. ' + TYPES.filter(function (x) { return x[0] === right; })[0][4];
+          (sorts.querySelector('.sort:not(:disabled)')).focus();
+          return;
+        }
+        if (!missed) firstTry++;
+        sorts.querySelectorAll('.sort').forEach(function (x) { x.disabled = true; });
+        b.classList.add('is-right');
+        reply.replaceChildren.apply(reply, Array.from(mails[at].querySelector('p').cloneNode(true).childNodes));
+        trayOf[right].append(make('span', '', mails[at].dataset.short));
+        next.textContent = at === mails.length - 1 ? 'See your result' : 'Next message';
+        next.hidden = false;
+        next.focus({ preventScroll: true });
+      });
+      sorts.append(b);
+      var tray = make('div', 'tray tone-' + t[3]);
+      tray.append(make('b', '', t[1]));
+      trayOf[t[0]] = tray;
+      trays.append(tray);
+    });
+    var showMail = function (move) {
+      var over = at === mails.length;
+      missed = false;
+      sorts.hidden = over;
+      sorts.style.display = over ? 'none' : '';
+      sorts.querySelectorAll('.sort').forEach(function (x) { x.disabled = false; x.classList.remove('is-out', 'is-right'); });
+      from.hidden = over;
+      said.style.quotes = over ? 'none' : '';
+      mailCount.textContent = over ? 'Inbox empty' : 'Message ' + (at + 1) + ' of ' + mails.length;
+      from.replaceChildren();
+      if (!over) from.append(mails[at].querySelector('img').cloneNode(), mails[at].querySelector('b').textContent);
+      said.textContent = over ? 'You sorted ' + firstTry + ' of ' + mails.length + ' on the first try.' : mails[at].querySelector('q').textContent;
+      reply.textContent = over ? 'Look at the four boxes below. That is a RAID log. You only need to add owners and dates.' : 'Choose a letter.';
+      next.textContent = 'Sort them again';
+      next.hidden = !over;
+      if (move) said.focus({ preventScroll: true });
+    };
+    next.addEventListener('click', function () {
+      if (at === mails.length) {
+        at = firstTry = 0;
+        trays.querySelectorAll('span').forEach(function (x) { x.remove(); });
+      } else at++;
+      showMail(true);
+    });
+    mail.append(mailCount, from, said, sorts, reply, next);
+    mailList.hidden = true;
+    inbox.append(mail, trays);
+    showMail(false);
+  }
+
+  // PM Toolkit: talk to the sponsor. Without JavaScript the questions and best answers show as a list.
+  var chat = document.querySelector('[data-chat]');
+  if (chat) {
+    var chatList = chat.querySelector('.chat-list');
+    var turns = Array.from(chatList.children);
+    var el = function (tag, className, text) {
+      var node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text) node.textContent = text;
+      return node;
+    };
+    var talk = el('div', 'talk'), label = el('p', 'answers-label'), answers = el('div', 'answers');
+    var report = el('div', 'chat-report'), again = el('button', 'button', 'Talk to the sponsor again');
+    var turn = 0, extra = 0;
+    talk.setAttribute('role', 'log');
+    label.tabIndex = -1;
+    again.type = 'button';
+    var speak = function (text, className, face) {
+      var line = el('div', 'line' + (face === 'you' ? ' line-right' : ''));
+      line.append(chat.querySelector('[data-face="' + face + '"]').cloneNode(), el('p', 'say ' + (className || ''), text));
+      talk.append(line);
+    };
+    var ask = function () {
+      var t = turns[turn];
+      label.textContent = 'Your answer, ' + (turn + 1) + ' of ' + turns.length;
+      answers.replaceChildren();
+      t.querySelectorAll('ul li').forEach(function (option) {
+        var b = el('button', 'answer', option.textContent);
+        b.type = 'button';
+        b.addEventListener('click', function () {
+          var good = option.hasAttribute('data-ok');
+          speak(option.textContent, good ? '' : 'say-poor', 'you');
+          speak(option.dataset.reply, 'say-them', !good ? 'doubt' : turn === turns.length - 1 ? 'pleased' : 'sponsor');
+          if (!good) {
+            extra++;
+            b.remove();
+            label.textContent = 'Try another answer';
+          } else {
+            var line = el('p', 'tone-' + t.dataset.tone);
+            line.append(el('b', '', t.dataset.part), option.textContent);
+            report.append(line);
+            turn++;
+            if (turn < turns.length) ask();
+            else {
+              answers.replaceChildren();
+              label.textContent = (extra ? 'Done. The sponsor had to ask ' + extra + ' extra question' + (extra > 1 ? 's' : '') + '.' : 'Excellent. The sponsor needed no extra questions.') + ' These four lines are your status report:';
+              again.hidden = false;
+            }
+          }
+          label.focus({ preventScroll: true });
+        });
+        answers.append(b);
+      });
+    };
+    var begin = function () {
+      turn = extra = 0;
+      talk.replaceChildren();
+      report.replaceChildren();
+      again.hidden = true;
+      speak(turns[0].querySelector('.say').textContent, 'say-them', 'sponsor');
+      ask();
+    };
+    again.addEventListener('click', function () { begin(); label.focus({ preventScroll: true }); });
+    chatList.hidden = true;
+    chat.append(talk, label, answers, report, again);
+    begin();
+  }
+
+  // PM Toolkit: guess which green report is honest, then cut the fruit open
+  var fruits = document.querySelector('[data-fruits]');
+  if (fruits) {
+    var opened = 0, guessed = 0;
+    var total = document.createElement('p');
+    total.className = 'fruits-score';
+    total.setAttribute('role', 'status');
+    fruits.classList.add('is-ready');
+    var cards = fruits.querySelectorAll('.fruit');
+    cards.forEach(function (card) {
+      var box = document.createElement('div'), answer = card.querySelector('.fruit-answer');
+      box.className = 'fruit-buttons';
+      answer.tabIndex = -1;
+      [['lime', 'Lime'], ['melon', 'Watermelon']].forEach(function (f) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'guess';
+        b.textContent = f[1];
+        b.addEventListener('click', function () {
+          var right = f[0] === card.dataset.fruit;
+          opened++;
+          if (right) guessed++;
+          card.classList.add('is-open');
+          answer.prepend(right ? 'You are right. ' : 'Look inside. ');
+          box.remove();
+          answer.focus({ preventScroll: true });
+          total.textContent = opened < cards.length ? '' : 'You guessed ' + guessed + ' of ' + cards.length + '. ' + (guessed === cards.length ? 'Nobody can sell you a watermelon.' : 'Now you know what to look for.');
+        });
+        box.append(b);
+      });
+      card.querySelector('.fruit-text').append(box);
+    });
+    fruits.append(total);
+  }
+
+  // PM Toolkit: add wedding guests with a slider. Without JavaScript the key numbers show as a list.
+  (function () {
+    var party = document.querySelector('[data-party]');
+    if (!party) return;
+    var add = function (parent, tag, className, text) {
+      var node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text) node.textContent = text;
+      parent.append(node);
+      return node;
+    };
+    party.querySelector('.party-list').hidden = true;
+    var label = add(party, 'label', 'party-slider'), words = add(label, 'span', '', ''), range = add(label, 'input');
+    range.type = 'range';
+    range.min = 0;
+    range.max = 100;
+    range.step = 5;
+    range.value = 0;
+    var seats = add(party, 'div', 'seats');
+    seats.setAttribute('aria-hidden', 'true');
+    for (var i = 0; i < 60; i++) add(seats, 'i');
+    var key = add(party, 'p', 'seats-key'), effects = add(party, 'div', 'party-effects');
+    var boxes = ['Food', 'Chairs', 'Kitchen', 'Parking'].map(function (name) {
+      var box = add(effects, 'div');
+      add(box, 'b', '', name);
+      return { box: box, text: add(box, 'span') };
+    });
+    var bill = add(party, 'p', 'party-bill'), says = add(party, 'p', 'party-says');
+    says.setAttribute('role', 'status');
+    var money = function (n) { return '\u20b9' + n.toLocaleString('en-IN'); };
+    var show = function () {
+      var n = Number(range.value), guests = 200 + n, full = n > 40, late = n > 70, cars = Math.ceil(guests / 4);
+      words.textContent = 'Extra guests: ' + n;
+      range.setAttribute('aria-valuetext', n + ' extra guests');
+      Array.from(seats.children).forEach(function (seat, k) {
+        // One dot is five people. The last twelve dots are the extra guests who have no chair.
+        var taken = k < guests / 5;
+        seat.className = k >= 48 ? (taken ? 'seat-none tone-2' : '') : taken ? (k < 40 ? 'tone-1' : 'tone-3') : 'seat-free';
+        seat.style.visibility = k >= 48 && !taken ? 'hidden' : '';
+      });
+      key.textContent = 'Each shape is five people. ' + (full ? 'The red squares have no chair: ' + (guests - 240) + ' people.' : 'Free chairs: ' + (240 - guests) + '.');
+      var state = [
+        [n ? 5 : 3, n ? money(n * 800) + ' more' : 'Already ordered'],
+        [full ? 2 : 3, full ? 'Second hall: ' + money(50000) : guests + ' of 240 taken'],
+        [late ? 2 : full ? 5 : 3, late ? 'The caterer says no' : full ? 'Two more cooks: ' + money(12000) : 'The same cooks can manage'],
+        [cars > 65 ? 2 : 3, cars + ' cars, 65 spaces']
+      ];
+      state.forEach(function (s, k) {
+        boxes[k].box.className = 'tone-' + s[0];
+        boxes[k].text.textContent = s[1];
+      });
+      bill.replaceChildren();
+      add(bill, 'span', '', 'Extra bill');
+      add(bill, 'span', '', late ? 'Not possible' : money(n * 800 + (full ? 62000 : 0)));
+      says.textContent = !n ? 'Move the slider slowly to 40. Then go one step further.'
+        : n < 40 ? 'Easy. You pay for the food, and everyone has a chair.'
+        : n === 40 ? 'The last free chair is taken, and the bill is still small. Now take one more step.'
+        : n === 45 ? 'Only five more guests, but the bill is three times higher. You have hit a limit.'
+        : n < 60 ? 'After the limit, each guest costs little again. The big jump came at 45.'
+        : n === 60 ? 'This is what your uncle asked for. The food is less than half of the price.'
+        : n <= 70 ? 'Now the car park is full too. One change has hit a third limit.'
+        : 'More money does not help now. The caterer cannot cook for so many people in five days.';
+    };
+    range.addEventListener('input', show);
+    show();
+  })();
+
+  // PM Toolkit: guess the price of a small change, then print the receipt
+  (function () {
+    var shop = document.querySelector('[data-receipt]');
+    if (!shop) return;
+    var receipt = shop.querySelector('.receipt'), box = document.createElement('div'), says = document.createElement('p');
+    box.className = 'fruit-buttons';
+    says.className = 'guess-says';
+    says.textContent = 'How many days of work is it?';
+    receipt.hidden = true;
+    receipt.tabIndex = -1;
+    [['1 day', 'Many people say one day. That pays only for the button itself.'], ['5 days', 'Closer. You saw some of the hidden work, but not all of it.'], ['11 days', 'Exactly right. You looked behind the button.']].forEach(function (g) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'guess';
+      b.textContent = g[0];
+      b.addEventListener('click', function () {
+        box.remove();
+        says.textContent = g[1];
+        receipt.hidden = false;
+        receipt.classList.add('is-printing');
+        receipt.focus({ preventScroll: true });
+      });
+      box.append(b);
+    });
+    receipt.before(says, box);
+  })();
+
+  // PM Toolkit: choose the right letter or medicine for each card. Without JavaScript the answers show.
+  document.querySelectorAll('[data-picks]').forEach(function (game) {
+    var rows = Array.from(game.querySelectorAll('.pick-list > li')), done = 0, first = 0;
+    var score = document.createElement('p');
+    score.className = 'picks-score';
+    score.setAttribute('role', 'status');
+    rows.forEach(function (row) {
+      var answer = row.querySelector('.pick-answer'), box = document.createElement('div'), hint = document.createElement('p'), missed = false;
+      box.className = 'fruit-buttons';
+      hint.className = 'pick-hint';
+      hint.setAttribute('role', 'status');
+      answer.hidden = true;
+      answer.tabIndex = -1;
+      row.dataset.options.split('|').forEach(function (name, i) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'guess';
+        b.textContent = name;
+        b.addEventListener('click', function () {
+          if (i !== Number(row.dataset.right)) {
+            missed = true;
+            b.disabled = true;
+            hint.textContent = 'Not this one. Look again.';
+            box.querySelector('.guess:not(:disabled)').focus();
+            return;
+          }
+          done++;
+          if (!missed) first++;
+          box.remove();
+          hint.remove();
+          answer.hidden = false;
+          answer.focus({ preventScroll: true });
+          if (done === rows.length) score.textContent = first + ' of ' + rows.length + ' right on the first try. ' + game.dataset.end;
+        });
+        box.append(b);
+      });
+      row.append(box, hint);
+    });
+    game.append(score);
+  });
+
+  // PM Toolkit: the train drives to the chosen station, and its tools appear below
+  (function () {
+    var line = document.querySelector('[data-rail]');
+    if (!line) return;
+    var links = Array.from(line.querySelectorAll('.station-go')), train = line.querySelector('.train');
+    var stages = links.map(function (a) { return document.getElementById(a.hash.slice(1)); });
+    var calm = window.matchMedia('(prefers-reduced-motion: reduce)'), at = 0, board = document.createElement('p'), timer;
+    board.className = 'rail-board';
+    board.setAttribute('role', 'status');
+    line.querySelector('.stations').before(board);
+    var travel = function (n, drive) {
+      var from = train.getBoundingClientRect(), back = n < at;
+      links[n].querySelector('.track').append(train);
+      var to = train.getBoundingClientRect(), flip = back ? ' scaleX(-1)' : '';
+      if (drive && n !== at && !calm.matches && train.animate) {
+        // Side by side, the train drives along the line. Below each other, it arrives from the edge.
+        var same = Math.abs(from.top - to.top) < 4;
+        var way = same ? from.left - to.left : (back ? 1 : -1) * links[n].offsetWidth;
+        train.animate([{ transform: 'translateX(' + way + 'px)' + flip }, { transform: 'translateX(0)' + flip }], { duration: same ? 700 + 350 * Math.abs(n - at) : 900, easing: 'ease-in-out' });
+      }
+      at = n;
+      links.forEach(function (a, i) {
+        if (i === n) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+        stages[i].hidden = i !== n;
+      });
+      var says = document.createElement('span');
+      says.textContent = links[n].dataset.says;
+      board.replaceChildren('This stop: ' + links[n].querySelector('b').textContent + '. ', says);
+    };
+    links.forEach(function (a, n) {
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        travel(n, true);
+        history.replaceState(null, '', a.hash);
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          stages[n].querySelector('h2').focus({ preventScroll: true });
+          if (stages[n].getBoundingClientRect().top > window.innerHeight * .7) stages[n].scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' });
+        }, calm.matches ? 0 : 1300);
+      });
+    });
+    // Begin at the station in the address, or at the first one that has a tool
+    var first = links.findIndex(function (a) { return a.hash === location.hash; });
+    if (first < 0) first = stages.findIndex(function (s) { return s.querySelector('.entry'); });
+    travel(Math.max(first, 0), false);
+  })();
+
+  // PM Toolkit: fill in the charter ticket. The sponsor reads it only at the end, and questions the vague lines.
+  (function () {
+    var game = document.querySelector('[data-ticket]');
+    if (!game) return;
+    var make = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+    var list = game.querySelector('.ticket-lines'), items = Array.from(list.children);
+    var sponsor = game.querySelector('.ticket-sponsor'), says = sponsor.querySelector('.say span'), happy = says.textContent, portrait = sponsor.querySelector('img'), doubt = portrait.getAttribute('src');
+    var paper = make('div', 'ticket-paper'), head = make('p', 'ticket-head', 'Project charter'), rows = make('ol', 'ticket-rows');
+    var stamp = make('b', 'ticket-stamp', 'APPROVED'), go = make('button', 'button ticket-go'), step = '', queue = [], tries = 0;
+    head.append(make('span', '', 'New learning platform'));
+    go.type = 'button';
+    sponsor.tabIndex = -1;
+    paper.append(head, rows, stamp);
+    list.before(paper);
+    game.append(go);
+    items.forEach(function (item, n) {
+      var name = item.querySelector('b'), texts = [item.querySelector('.ticket-good'), item.querySelector('.ticket-vague')];
+      var row = make('li', item.className), text = make('span');
+      row.append(item.querySelector('i').cloneNode(true), text);
+      rows.append(row);
+      name.tabIndex = -1;
+      item.querySelectorAll('p').forEach(function (p) { p.hidden = true; });
+      item.row = row;
+      item.empty = function () { row.className = item.className + ' is-empty'; text.textContent = name.lastChild.textContent.trim() + ': still open'; };
+      (Number(item.dataset.first) ? [1, 0] : [0, 1]).forEach(function (k) {
+        var b = make('button', 'onion-choice', texts[k].textContent);
+        b.type = 'button';
+        b.addEventListener('click', function () {
+          item.weak = k === 1;
+          row.className = item.className;
+          text.textContent = texts[k].textContent;
+          item.hidden = true;
+          queue.shift();
+          next();
+        });
+        item.append(b);
+      });
+    });
+    var next = function () {
+      if (queue.length) {
+        items[queue[0]].hidden = false;
+        items[queue[0]].querySelector('b').focus({ preventScroll: true });
+        return;
+      }
+      step = 'show';
+      go.textContent = 'Show it to the sponsor';
+      go.hidden = false;
+      go.focus({ preventScroll: true });
+    };
+    var ask = function (which) {
+      queue = which.slice();
+      sponsor.hidden = go.hidden = stamp.hidden = true;
+      which.forEach(function (n) { items[n].empty(); });
+    };
+    var all = items.map(function (x, n) { return n; });
+    go.addEventListener('click', function () {
+      if (step === 'again') { tries = 0; ask(all); next(); return; }
+      var weak = all.filter(function (n) { return items[n].weak; });
+      if (step === 'fix') { ask(weak); next(); return; }
+      tries++;
+      weak.forEach(function (n) {
+        items[n].row.classList.add('is-weak');
+        items[n].row.lastChild.append(make('em', '', 'Sponsor: ' + items[n].querySelector('.ticket-doubt').textContent));
+      });
+      stamp.hidden = weak.length > 0;
+      portrait.src = weak.length ? doubt : doubt.replace('sponsor-doubt', 'sponsor-yes');
+      says.textContent = weak.length ? 'I cannot sign this yet. ' + (weak.length === 1 ? 'One line raises a question.' : weak.length + ' lines raise a question.') : happy + (tries === 1 ? ' At the first try!' : '');
+      sponsor.hidden = false;
+      step = weak.length ? 'fix' : 'again';
+      go.textContent = weak.length ? (weak.length === 1 ? 'Write this line again' : 'Write these lines again') : 'Play again';
+      sponsor.focus({ preventScroll: true });
+      if (paper.getBoundingClientRect().top < 60) paper.scrollIntoView({ block: 'start' });
+    });
+    items.forEach(function (item) { item.hidden = true; });
+    ask(all);
+    items[0].hidden = false;
+  })();
+
+  // PM Toolkit: peel the onion. An answer about the work takes off a layer, and blame makes it cry.
+  (function () {
+    var onion = document.querySelector('[data-onion]');
+    if (!onion) return;
+    var steps = Array.from(onion.querySelectorAll('.onion-steps li')), layers = Array.from(onion.querySelectorAll('.onion-layer'));
+    var art = onion.querySelector('.onion-art'), heart = onion.querySelector('.onion-heart');
+    var end = document.createElement('p'), again = document.createElement('button'), cried = 0;
+    end.className = 'onion-end';
+    again.type = 'button';
+    again.className = 'button onion-again';
+    again.textContent = 'Peel it again';
+    heart.tabIndex = -1;
+    heart.append(end);
+    heart.after(again);
+    steps.forEach(function (step, n) {
+      var right = step.querySelector('.onion-right'), blame = step.querySelector('.onion-blame'), cry = step.querySelector('.onion-cry');
+      step.querySelector('b').tabIndex = -1;
+      cry.setAttribute('role', 'status');
+      blame.hidden = true;
+      var make = function (from) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'onion-choice';
+        b.textContent = from.textContent;
+        return b;
+      };
+      var good = make(right), bad = make(blame);
+      bad.addEventListener('click', function () {
+        cried++;
+        bad.disabled = true;
+        cry.hidden = false;
+        art.classList.add('is-crying');
+        good.focus({ preventScroll: true });
+      });
+      good.addEventListener('click', function () {
+        art.classList.remove('is-crying');
+        layers[n].classList.add('is-off');
+        good.hidden = bad.hidden = cry.hidden = true;
+        right.hidden = false;
+        if (steps[n + 1]) {
+          steps[n + 1].hidden = false;
+          steps[n + 1].querySelector('b').focus({ preventScroll: true });
+          return;
+        }
+        end.textContent = cried ? 'The onion cried ' + (cried === 1 ? 'once' : cried + ' times') + '. Can you peel it without tears?' : 'Not one tear. People will like your meetings.';
+        heart.hidden = again.hidden = false;
+        heart.focus({ preventScroll: true });
+      });
+      step.append.apply(step, Number(step.dataset.first) ? [bad, good, cry] : [good, bad, cry]);
+      step.reset = function () {
+        good.hidden = bad.hidden = bad.disabled = false;
+        right.hidden = cry.hidden = true;
+        step.hidden = n > 0;
+      };
+    });
+    var start = function () {
+      cried = 0;
+      art.classList.remove('is-crying');
+      layers.forEach(function (layer) { layer.classList.remove('is-off'); });
+      steps.forEach(function (step) { step.reset(); });
+      heart.hidden = again.hidden = true;
+    };
+    again.addEventListener('click', function () { start(); steps[0].querySelector('b').focus({ preventScroll: true }); });
+    start();
+  })();
+
+  // PM Toolkit: play a comic. The speaker moves, and the browser reads the line aloud.
+  document.querySelectorAll('[data-play]').forEach(function (comic) {
+    var lines = Array.from(comic.querySelectorAll('.say')), speech = window.speechSynthesis, run = 0, timer;
+    var bar = document.createElement('div'), button = document.createElement('button'), label = document.createElement('label'), sound = document.createElement('input');
+    bar.className = 'play-bar';
+    button.type = 'button';
+    button.className = 'button';
+    button.textContent = 'Play the comic';
+    sound.type = 'checkbox';
+    sound.checked = !!speech;
+    label.append(sound, 'With voices');
+    bar.append(button);
+    if (speech) { bar.append(label); speech.getVoices(); }
+    comic.querySelector('.comic').before(bar);
+    var clear = function () {
+      clearTimeout(timer);
+      comic.querySelectorAll('.is-live, .is-talking, .is-saying').forEach(function (x) { x.classList.remove('is-live', 'is-talking', 'is-saying'); });
+    };
+    var stop = function () {
+      run++;
+      clear();
+      if (speech) speech.cancel();
+      comic.classList.remove('is-playing');
+      button.textContent = 'Play the comic';
+    };
+    // Prefer a voice stored on the device, with an Indian accent if there is one. Each person keeps their own voice.
+    var cast = {};
+    var voiceFor = function (kind, who) {
+      var names = kind === 'f' ? /female|heera|neerja|zira|hazel|susan|samantha|veena|aria|sonia|libby|jenny|karen|moira|tessa/i : /\bmale|ravi|prabhat|david|mark|george|daniel|rishi|guy|ryan|james/i;
+      var rank = function (v) { return (names.test(v.name) ? 8 : 0) + (v.localService ? 4 : 0) + (/en.IN/i.test(v.lang) ? 2 : /en.GB/i.test(v.lang) ? 1 : 0); };
+      if (cast[who]) return cast[who];
+      var all = speech.getVoices().filter(function (v) { return /^en/i.test(v.lang); }).sort(function (a, b) { return rank(b) - rank(a); });
+      var used = Object.keys(cast).map(function (k) { return cast[k]; });
+      return (cast[who] = all.filter(function (v) { return names.test(v.name) && used.indexOf(v) < 0; })[0] || all[0]);
+    };
+    var say = function (i, mine) {
+      clear();
+      if (i === lines.length) { stop(); return; }
+      var line = lines[i], panel = line.closest('li'), text = line.querySelector('span').textContent, part = line.dataset.voice.split(' '), over = false;
+      panel.classList.add('is-live');
+      line.classList.add('is-saying');
+      var who = panel.querySelector('[data-who="' + line.dataset.who + '"].who');
+      if (who) who.classList.add('is-talking');
+      panel.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      var next = function () {
+        if (over || mine !== run) return;
+        over = true;
+        clearTimeout(timer);
+        if (who) who.classList.remove('is-talking');
+        timer = setTimeout(function () { if (mine === run) say(i + 1, mine); }, 450);
+      };
+      var words = text.split(' ').length, quiet = 1100 + words * 330;
+      if (!speech || !sound.checked) { timer = setTimeout(next, quiet); return; }
+      var u = new SpeechSynthesisUtterance(text), voice = voiceFor(part[0], line.dataset.who);
+      if (voice) u.voice = voice;
+      u.lang = voice ? voice.lang : 'en-IN';
+      u.pitch = Number(part[1]);
+      u.rate = .95;
+      u.onend = next;
+      u.onerror = function () { if (!over && mine === run) { clearTimeout(timer); timer = setTimeout(next, quiet); } };
+      // Some browsers never report the end, so the comic moves on by itself
+      timer = setTimeout(next, 5000 + words * 700);
+      speech.speak(u);
+    };
+    button.addEventListener('click', function () {
+      if (comic.classList.contains('is-playing')) { stop(); return; }
+      document.dispatchEvent(new CustomEvent('comic-play', { detail: comic }));
+      if (speech) speech.cancel();
+      run++;
+      comic.classList.add('is-playing');
+      button.textContent = 'Stop';
+      say(0, run);
+    });
+    sound.addEventListener('change', function () { if (comic.classList.contains('is-playing')) stop(); });
+    document.addEventListener('comic-play', function (e) { if (e.detail !== comic && comic.classList.contains('is-playing')) stop(); });
+    addEventListener('pagehide', stop);
+  });
+
+  // PM Toolkit: choose five things for the neighbour, then see what happens on holiday
+  (function () {
+    var trip = document.querySelector('[data-holiday]');
+    if (!trip) return;
+    var list = trip.querySelector('.holiday-list'), items = Array.from(list.children), LIMIT = 5;
+    var bar = document.createElement('div'), count = document.createElement('p'), go = document.createElement('button');
+    var days = document.createElement('ol'), end = document.createElement('p');
+    bar.className = 'holiday-go';
+    count.className = 'holiday-count';
+    count.setAttribute('role', 'status');
+    go.type = 'button';
+    go.className = 'button';
+    days.className = 'holiday-days';
+    end.className = 'holiday-end';
+    end.tabIndex = -1;
+    var choices = items.map(function (item) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'holiday-choice';
+      b.textContent = item.querySelector('b').textContent;
+      b.addEventListener('click', function () { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); update(); });
+      item.querySelectorAll('b, span').forEach(function (x) { x.hidden = true; x.style.display = 'none'; });
+      item.append(b);
+      return b;
+    });
+    var chosen = function () { return choices.filter(function (b) { return b.getAttribute('aria-pressed') === 'true'; }).length; };
+    var update = function () {
+      var n = chosen();
+      count.textContent = n + ' of ' + LIMIT + ' on the page';
+      choices.forEach(function (b) { b.disabled = n === LIMIT && b.getAttribute('aria-pressed') !== 'true'; });
+      go.disabled = n !== LIMIT;
+    };
+    var pack = function () {
+      choices.forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+      list.hidden = false;
+      list.style.display = '';
+      days.replaceChildren();
+      end.textContent = '';
+      go.textContent = 'Go on holiday';
+      update();
+    };
+    go.addEventListener('click', function () {
+      if (list.hidden) { pack(); choices[0].focus(); return; }
+      var calls = 0;
+      items.forEach(function (item, i) {
+        if (!item.dataset.day) return;
+        var ready = choices[i].getAttribute('aria-pressed') === 'true', li = document.createElement('li');
+        if (!ready) calls++;
+        li.className = ready ? 'tone-3' : 'tone-2';
+        li.textContent = item.querySelector(ready ? '.went-well' : '.went-wrong').textContent;
+        days.append(li);
+      });
+      list.hidden = true;
+      list.style.display = 'none';
+      count.textContent = '';
+      go.textContent = 'Write the page again';
+      end.textContent = calls ? 'Problems on your holiday: ' + calls + '. The neighbour was willing, but the page was not ready.' : 'Two quiet weeks! Everyone is happy, even the cactus.';
+      end.focus({ preventScroll: true });
+    });
+    bar.append(count, go);
+    trip.append(end, days, bar);
+    pack();
+  })();
+
   var lesson = document.body.dataset.lesson;
   if (lesson) {
     saveProgress(lesson, 'doing');

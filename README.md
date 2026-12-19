@@ -7,7 +7,7 @@
 | Section | Folder | Page names |
 |---|---|---|
 | Episodes | [blogs](blogs) | `episode-01`, `episode-02` |
-| Guides | [guides](guides) | `guide-01`, `guide-02` |
+| PM Toolkit | [toolkit](toolkit) | `start-01`, `plan-01`, `run-01`, `finish-01` |
 | Exam Prep | [exam-prep](exam-prep) | `quiz-01`, `quiz-02` |
 | Real Projects | [real-projects](real-projects) | `project-01`, `project-02` |
 

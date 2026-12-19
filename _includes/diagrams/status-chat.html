@@ -1,0 +1,15 @@
+<figure class="diagram chat" data-chat>
+<figcaption>Your turn: one minute with the sponsor</figcaption>
+<p class="chat-intro">You manage the LMS project. The sponsor calls you between two meetings. Choose the best answer each time.</p>
+<div class="chat-cast" hidden><img class="face" src="{{ '/assets/cast/pm.svg' | relative_url }}" alt="" width="210" height="210" data-face=you><img class="face" src="{{ '/assets/cast/sponsor-talk.svg' | relative_url }}" alt="" width="210" height="210" data-face=sponsor><img class="face" src="{{ '/assets/cast/sponsor-doubt.svg' | relative_url }}" alt="" width="210" height="210" data-face=doubt><img class="face" src="{{ '/assets/cast/sponsor.svg' | relative_url }}" alt="" width="210" height="210" data-face=pleased></div>
+<ol class="chat-list">
+<li data-part="Now" data-tone="2"><p class="say say-them">I have one minute. How is the LMS project?</p>
+<ul><li data-reply="Busy is good. But are we on time?">We had a very busy week, with nine meetings.</li><li data-ok data-reply="Thank you for telling me directly. What happened?">It is red. User testing is one week behind, so the go-live date is at risk.</li><li data-reply="&ldquo;Mostly&rdquo; worries me. What is not fine?">Everything is fine, mostly.</li></ul></li>
+<li data-part="Why" data-tone="5"><p class="say say-them">What happened?</p>
+<ul><li data-ok data-reply="I see. What are you doing about it?">The test server was down for five days. It has been working again since Tuesday.</li><li data-reply="I asked for the cause, not for a name.">It was the infrastructure team&rsquo;s fault.</li><li data-reply="I did not understand any of that.">The storage controller failover locked the LUNs on the hypervisor.</li></ul></li>
+<li data-part="Next" data-tone="1"><p class="say say-them">What are you doing about it?</p>
+<ul><li data-reply="I believe you. But what will be ready, and when?">We are all trying our best.</li><li data-reply="And if we miss a serious fault?">We will skip some tests to save time.</li><li data-ok data-reply="Good. What do you need from me?">We are testing the three most important modules first. They will be finished by Friday.</li></ul></li>
+<li data-part="Need" data-tone="3"><p class="say say-them">What do you need from me?</p>
+<ul><li data-reply="Then why is the project red?">Nothing for now. I just wanted you to know.</li><li data-ok data-reply="Approved. Please send me that in writing.">Two more testers for two weeks, at &#8377;1.2 lakh. If you approve by Thursday, we keep 1 April. If not, go-live moves to 8 April.</li><li data-reply="What kind of support? From whom?">Some more support would be nice.</li></ul></li>
+</ol>
+</figure>

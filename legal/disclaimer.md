@@ -3,13 +3,21 @@ layout: page
 title: "Disclaimer"
 description: "How to use the content on Project Management Unplugged, and its limits."
 permalink: /disclaimer/
-updated: "16 December 2026"
+updated: "18 December 2026"
 ---
 This website is developed and published by Deepak Kumar Tyagi, Senior Manager. By using it, you accept the points below.
 
 ## For learning only
 
-The episodes, guides, quizzes and project stories are for general education. They are not legal, financial or professional advice. Every project is different, so use your own judgment and follow your organization's policies before acting on anything you read here.
+The episodes, tools, templates, quizzes and project stories are for general education. They are not legal, financial or professional advice. Every project is different, so use your own judgment and follow your organization's policies before acting on anything you read here.
+
+## Tools and templates
+
+The tools and Excel templates in the PM Toolkit are made for learning. They are not official or standard templates of PMI or of any other organization.
+
+Organizations use different formats, names, steps and limits for the same tool. If your organization has its own approved template or process, use that one. You can still use the ideas from this website to fill it in well.
+
+The example names, costs, dates and limits in the templates are made up. Replace them with your own, and check the formulas and results before you use a template on a real project.
 
 ## Personal views
 

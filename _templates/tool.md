@@ -1,12 +1,13 @@
 ---
 title: "How to ..."
 description: "One sentence about what the reader will be able to do."
-section: guides
+section: toolkit
 number: "01"
+stage: start
 topic: "Short topic name"
-permalink: /guides/guide-01/
+permalink: /toolkit/start-01/
 ---
-When to use this guide, and what the reader needs before starting.
+When to use this tool, and what the reader needs before starting.
 
 ## 1. First step
 
