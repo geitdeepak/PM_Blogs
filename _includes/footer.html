@@ -12,7 +12,7 @@
           <p>{{ site.description }}</p>
         </div>
         <dl>
-          <div><dt>Developed &amp; Published by</dt><dd><strong>{{ site.author }}</strong>, {{ site.author_role }}</dd></div>
+          <div><dt>Developed &amp; Published by</dt><dd>{% if me %}<a class="foot-author" href="{{ me.url | relative_url }}"><strong>{{ site.author }}</strong></a>{% else %}<strong>{{ site.author }}</strong>{% endif %}, {{ site.author_role }}</dd></div>
           <div><dt>Built so far</dt><dd>{{ foot_episodes.size }} episode{% if foot_episodes.size != 1 %}s{% endif %} and {{ foot_quizzes.size }} quiz{% if foot_quizzes.size != 1 %}zes{% endif %}</dd></div>
           {% if foot_latest.next_episode %}<div><dt>Coming next</dt><dd>{{ foot_latest.next_episode | smartify }}</dd></div>{% endif %}
           {% if site.counter_id %}
@@ -36,6 +36,7 @@
               {% assign foot_found = site.pages | where: "section", s.key %}
               {% if foot_found.size > 0 %}<li><a href="{{ s.url | relative_url }}">{{ s.title }}</a></li>{% endif %}
             {% endfor %}
+            {% if me %}<li><a href="{{ me.url | relative_url }}">{{ me.menu }}</a></li>{% endif %}
           </ul>
         </div>
         <div>

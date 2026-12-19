@@ -1,0 +1,100 @@
+# The project wall on the Profile page. Add a client name only when the client agrees.
+# kind is cloud, learning or business. state is Finished or In progress.
+- name: ERP system moved to the cloud
+  kind: cloud
+  tone: 1
+  state: Finished
+  big: 0
+  label: downtime for the business on the day of the switch
+  role: Project Manager
+  way: Hybrid. Fixed phases with a gate after each one, and sprints inside them
+  job: Move a client's business system from their own servers to Microsoft Azure.
+  did: I moved it in phases, ran risk workshops about data and rollback, and held go or no-go reviews before the switch.
+  result: The business kept running. The client's IT team tested it, signed it off and took it over.
+  tool: run-01
+
+- name: EduWe LMS (video storage and streaming)
+  kind: cloud
+  tone: 5
+  state: Finished
+  big: 30%
+  label: lower storage cost, approximately
+  role: Project Manager
+  way: Agile, with a demo at every gate
+  job: Store and play the videos of a learning management system without slow loading and high bills.
+  did: I collected the requirements with the product owners. We chose cheaper storage for videos that people seldom watch, and a delivery network for speed.
+  result: Lower storage costs, and better streaming around the world.
+
+- name: Ceekh HRMS (HR management system)
+  kind: business
+  tone: 4
+  state: Finished
+  big: 95
+  label: pages of requirements, kept under version control
+  role: Project Manager and Business Analyst
+  way: Scrum, with two-week sprints
+  job: Bring mobile attendance, flexible working hours, leave and payroll into one system for our own company.
+  did: I wrote the requirements, built sample screens with the team, and checked the effect of every change before its approval.
+  result: The system went from requirements to release, with training for HR, managers and employees.
+  tool: run-03
+
+- name: TNS Health App
+  kind: business
+  tone: 2
+  state: Finished
+  big: 4
+  label: ways to learn the app, from training modules to short videos
+  role: Delivery Lead
+  way: Scrum, with release milestones
+  job: Take a client's health app from the first workshop to go-live.
+  did: I ran the workshops, followed the user tests, and planned the training for each type of user.
+  result: Administrators and users were trained before the launch, not after it.
+
+- name: Knowledge Culture LMS
+  kind: learning
+  tone: 3
+  state: Finished
+  big: 3
+  label: programmes, for cloud, DevOps and platform engineering
+  role: Project Lead
+  way: Agile, with a release plan for the lessons
+  job: Build a learning management system for a company, and fill it with good lessons.
+  did: I ran the platform setup, the lesson production and the launch side by side, and designed the learning paths.
+  result: The platform was launched, and its administrators and instructors were trained to run it.
+
+- name: Company website on AWS
+  kind: cloud
+  tone: 5
+  state: Finished
+  big: ₹0
+  label: for hosting, inside the AWS Free Tier
+  role: Project Lead
+  way: Lean. Small steps, quick feedback
+  job: Give a company a fast and safe website without a monthly hosting bill.
+  did: I planned and delivered it on Amazon S3 and CloudFront, with private storage and secure connections.
+  result: The website is live. I also used the project as an example in AWS training.
+
+- name: Adamant OES (online examination system)
+  kind: learning
+  tone: 4
+  state: In progress
+  big: 5
+  label: areas in one system, from question bank to results
+  role: Project Manager
+  way: Hybrid. Agreed requirements first, then delivery in steps
+  job: Help a client to create, plan, supervise and mark exams online.
+  did: I wrote the business requirements, and agreed with the client how we will accept each module.
+  result: Still being built. The training and the handover are already part of the plan.
+  tool: finish-01
+
+- name: Locale Vocale (marketplace for local services)
+  kind: business
+  tone: 2
+  state: In progress
+  big: 3
+  label: parts, for customers, for sellers and for administrators
+  role: Product and Project Lead
+  way: A small first version, then growth in phases
+  job: Connect residents with service providers and shops in their own neighbourhood.
+  did: I wrote the business requirements and the roadmap, and we agreed how we will measure success.
+  result: Still being built, starting with a small pilot.

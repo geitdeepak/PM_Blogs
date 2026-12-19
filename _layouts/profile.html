@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>{% include head.html %}</head>
+<body class="profile">
+{% assign chart_start = 2001 %}{% assign chart_years = 26 %}{% assign now = 2026.95 %}
+{% assign tools = site.pages | where: "section", "toolkit" | sort: "number" %}
+  {% include header.html %}
+  <main id="main" tabindex="-1">
+    <div class="hero"><div class="wrap-wide profile-top">
+      <div>
+        <p class="episode-number">Project: my career</p>
+        <h1>Hello, I am Deepak.</h1>
+        {% if page.open_to_collaboration %}<p class="open-sign"><a href="#next-project">Open to new challenges and collaborations</a></p>{% endif %}
+        <div class="lead">{{ content }}</div>
+        <p class="actions"><a class="button" href="#projects">See my projects</a> <a class="button button-plain" href="{{ page.linkedin }}" target="_blank" rel="me noopener">Connect on LinkedIn</a></p>
+      </div>
+      <div class="pass" data-pass>
+        <span class="pass-strap" aria-hidden="true"></span>
+        <div class="pass-card">
+          <div class="pass-side pass-front">
+            <p class="pass-type">Project access</p>
+            <img class="pass-photo" src="{{ page.photo | relative_url }}" alt="Portrait of {{ page.title }}" width="480" height="480">
+            <p class="pass-name">{{ page.title }}</p>
+            <p class="pass-role">{{ site.author_role }}</p>
+            <ul><li class="pass-gold">M.Tech Gold Medalist</li><li>PMP&reg;</li><li>Azure AZ-104</li><li>Azure AZ-900</li></ul>
+          </div>
+          <div class="pass-side pass-back">
+            <p class="pass-type">This card opens</p>
+            <dl>
+              <div><dt>Meeting rooms</dt><dd>Agile and Scrum, Waterfall, Hybrid</dd></div>
+              <div><dt>Server rooms</dt><dd>Microsoft Azure, AWS, Azure DevOps, Terraform, Docker, Kubernetes</dd></div>
+              <div><dt>Planning desk</dt><dd>Jira, Azure Boards, MS Project, SharePoint, GitHub</dd></div>
+              <div><dt>My mailbox</dt><dd><span data-mail="{{ page.email_name }}" data-at="{{ page.email_domain }}">{{ page.email_name }} (at) {{ page.email_domain }}</span></dd></div>
+            </dl>
+          </div>
+        </div>
+        <button class="pass-turn" type="button" aria-pressed="false" hidden>Turn the card</button>
+      </div>
+    </div></div>
+
+    <section class="wrap-wide profile-part tone-3" aria-labelledby="report-title">
+      <h2 id="report-title">My status report</h2>
+      <p class="profile-intro">In my PM Toolkit, a status report needs only four lines. So here is mine.</p>
+      <dl class="report">
+        <div class="tone-1"><dt>Now</dt><dd>I lead client and in-house projects with a team of about 15 people.</dd></div>
+        <div class="tone-4"><dt>Why</dt><dd>Good projects need clear goals, clear owners and early decisions.</dd></div>
+        <div class="tone-3"><dt>Next</dt><dd>Two projects are on the way: Adamant OES, an online examination system, and Locale Vocale, a marketplace for local services.</dd></div>
+        <div class="tone-5"><dt>Need</dt><dd>Your feedback. Which topic should I explain next?</dd></div>
+      </dl>
+      <ul class="proof">
+        <li><b>16+</b> years of experience in project delivery, technical training and leadership</li>
+        <li><b>15</b> people in the team I lead today</li>
+        <li><b>0</b> downtime when we moved an ERP system to the cloud</li>
+        <li><b>25&ndash;30%</b> lower cloud costs</li>
+      </ul>
+    </section>
+
+    <section class="wrap-wide profile-part wins-part" aria-labelledby="wins-title">
+      <h2 id="wins-title">Achievements</h2>
+      <div class="wins">
+        <div class="win-gold"><svg class="gold" viewBox="0 0 200 250" aria-hidden="true" focusable="false"><path d="M42 0h46l34 112H82z" fill="#d42345"/><path d="M158 0h-46L78 112h40z" fill="#b81838"/><path d="M55 0h14l34 112H90zM145 0h-14L97 112h13z" fill="#fff" opacity=".35"/><rect x="82" y="98" width="36" height="20" rx="5" fill="#c78a00"/><circle cx="100" cy="176" r="70" fill="#e0a100"/><circle cx="100" cy="176" r="60" fill="#ffcf33"/><circle cx="100" cy="176" r="50" fill="none" stroke="#c78a00" stroke-width="3" stroke-dasharray="3 7"/><path d="M74 208q-22-28-4-60M126 208q22-28 4-60" fill="none" stroke="#9a6b00" stroke-width="5" stroke-linecap="round"/><text x="100" y="197" text-anchor="middle" font-size="62" fill="#7a5200">1</text><path class="shine" d="M62 120l22-8-46 120-20-12z" fill="#fff" opacity=".45"/></svg>
+          <div><p class="win-label">Gold Medalist</p><h3>M.Tech in Software Engineering</h3><p>Achieved alongside my professional role, while delivering technical training programmes at engineering institutions.</p></div>
+        </div>
+        <ul class="win-shelf">
+          <li class="win-star"><svg viewBox="0 0 120 130" aria-hidden="true" focusable="false"><path d="M60 4l16 34 37 5-27 26 7 37-33-18-33 18 7-37L7 43l37-5z" fill="#7a3ff2"/><path d="M60 4l16 34 37 5-27 26 7 37-33-18z" fill="#6229d6"/><path d="M48 92h24v16H48z" fill="#8f97ba"/><rect x="30" y="106" width="60" height="24" rx="4" fill="#1b1f3b"/></svg><b>Star Performer Award</b><span>Won several times, for project delivery and cloud operations</span></li>
+          <li class="win-frame tone-2"><i aria-hidden="true">PMP&reg;</i><b>Project Management Professional</b><span>PMI, 2026</span></li>
+          <li class="win-frame tone-1"><i aria-hidden="true">AZ-104</i><b>Azure Administrator Associate</b><span>Microsoft Certified</span></li>
+          <li class="win-frame tone-3"><i aria-hidden="true">AZ-900</i><b>Azure Fundamentals</b><span>Microsoft Certified</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="profile-band" aria-labelledby="career-title"><div class="wrap-wide">
+      <h2 id="career-title">Walk through my career</h2>
+      <p class="profile-intro">A career is a long project. Press &ldquo;Walk with me&rdquo; to start in 2001, or choose a bar on the Gantt chart below.</p>
+      <div class="walk" data-walk>
+        <div class="walk-window" data-era="student">{% include career-world.html %}
+          <p class="walk-year" aria-hidden="true">2001</p>
+        </div>
+        <div class="walk-controls" hidden>
+          <button class="button walk-play" type="button">Walk with me</button>
+          <label class="walk-slider"><span class="visually-hidden">Move through the years</span><input type="range" min="0" max="1000" value="0" step="1"></label>
+        </div>
+        <div class="walk-text" hidden></div>
+        <div class="walk-bag"><p>In my bag</p><ul>
+          <li data-from="2004" class="tone-4">BCA</li><li data-from="2007" class="tone-4">MCA</li><li data-from="2012" class="tone-5">Gold medal, M.Tech</li><li data-from="2021.6" class="tone-3">13 years of training and leadership</li><li data-from="2022.5" class="tone-1">Cloud experience</li><li data-from="2024" class="tone-1">A team of 15</li><li data-from="2026.2" class="tone-2">PMP&reg;</li>
+        </ul></div>
+      </div>
+      <div class="gantt">
+        <p class="gantt-years" aria-hidden="true">{% assign marks = "2001,2005,2010,2015,2020" | split: "," %}{% for y in marks %}{% assign x = y | minus: chart_start | times: 100.0 | divided_by: chart_years %}<span style="left:{{ x }}%">{{ y }}</span>{% endfor %}<span class="gantt-today">Today</span></p>
+        {% for c in site.data.career %}{% if c.to == "now" %}{% assign end = now %}{% else %}{% assign end = c.to %}{% endif %}{% assign left = c.from | minus: chart_start | times: 100.0 | divided_by: chart_years %}{% assign width = end | minus: c.from | times: 100.0 | divided_by: chart_years %}
+        <details class="gantt-row tone-{{ c.tone }}" name="career" data-from="{{ c.from }}" data-to="{{ end }}">
+          <summary><span class="gantt-name"><b>{{ c.name }}</b> <small>{{ c.kind }}</small></span><span class="gantt-track" aria-hidden="true"><i style="left:{{ left }}%;width:{{ width }}%"></i></span></summary>
+          <div class="gantt-text"><p><strong>{{ c.when }}</strong>, {{ c.place }}</p><p>{{ c.text | smartify }}</p></div>
+        </details>{% endfor %}
+        <details class="gantt-row tone-2" name="career" data-from="2026" data-to="2026.6">
+          <summary><span class="gantt-name"><b>PMP&reg;</b> <small>Milestone</small></span><span class="gantt-track" aria-hidden="true"><em style="left:96%"></em></span></summary>
+          <div class="gantt-text"><p><strong>2026</strong>, Project Management Institute</p><p>Project Management Professional. In a Gantt chart, a diamond shows a milestone: an important moment that takes no time itself. The work before it takes a lot.</p></div>
+        </details>
+      </div>
+    </div></section>
+
+    <section class="night-band" aria-labelledby="night-title"><div class="wrap-wide">
+      <h2 id="night-title">Go-live night: you decide</h2>
+      <p class="profile-intro">We moved a client's ERP system to the cloud with no downtime. Before such a night, somebody has to say &ldquo;Go&rdquo; or &ldquo;Not yet&rdquo;. What would you say?</p>
+      <div class="night" data-night>
+        {% include go-live-scene.html %}
+        <ol class="nights">
+          <li data-answer="wait"><h3>Night 1</h3><ul><li class="ok">Data: copied, and every number matches</li><li class="ok">Way back: tested on Tuesday</li><li class="ok">Network: fast</li><li>Users: they will test it next week</li></ul><p class="night-answer"><strong>Not yet.</strong> The people who need the system have not tried it. Their yes comes before our go.</p></li>
+          <li data-answer="wait"><h3>Night 2</h3><ul><li class="ok">Data: copied, and every number matches</li><li>Way back: the plan is written, but nobody has tried it</li><li class="ok">Network: fast</li><li class="ok">Users: tested and signed</li></ul><p class="night-answer"><strong>Not yet.</strong> A way back that nobody has tried is only a hope. Test it first.</p></li>
+          <li data-answer="go"><h3>Night 3</h3><ul><li class="ok">Data: copied, and every number matches</li><li class="ok">Way back: tested yesterday</li><li class="ok">Network: fast</li><li class="ok">Users: tested and signed</li><li>One button has the wrong blue. It is on the list for next week</li></ul><p class="night-answer"><strong>Go!</strong> Nothing is ever perfect. A wrong blue can wait, because it stops nobody from working.</p></li>
+        </ol>
+        <div class="night-buttons" hidden><button class="button night-go" type="button" data-say="go">Go</button><button class="button night-wait" type="button" data-say="wait">Not yet</button></div>
+        <p class="night-reply" role="status"></p>
+        <button class="button night-next" type="button" hidden>Next night</button>
+      </div>
+      <p class="night-note">The three nights are a model for learning, not the client's real story. On the real project we moved in phases, talked about the risks early, and held go or no-go reviews like this one.{% for t in tools %}{% if t.url == "/toolkit/run-01/" %} We kept the risks in a <a href="{{ t.url | relative_url }}">RAID log</a>.{% endif %}{% endfor %}</p>
+    </div></section>
+
+    <section class="wrap-wide profile-part" id="projects" aria-labelledby="projects-title" data-wall>
+      <h2 id="projects-title">The project wall</h2>
+      <p class="profile-intro">Every card has one number to remember. Open it to see the job, my part and the result.</p>
+      <div class="wall-filter" role="group" aria-label="Choose projects" hidden>
+        <button type="button" data-kind="" aria-pressed="true">All</button>
+        <button type="button" data-kind="cloud" aria-pressed="false">Cloud</button>
+        <button type="button" data-kind="learning" aria-pressed="false">Learning</button>
+        <button type="button" data-kind="business" aria-pressed="false">Business apps</button>
+      </div>
+      <p class="visually-hidden" role="status" data-wall-count></p>
+      <ul class="wall">{% for p in site.data.projects %}
+        <li class="job tone-{{ p.tone }}" data-kind="{{ p.kind }}">
+          <p class="job-state{% if p.state == "In progress" %} is-running{% endif %}">{{ p.state }}</p>
+          <p class="job-big"><b>{{ p.big }}</b> {{ p.label }}</p>
+          <h3>{{ p.name }}</h3>
+          <details><summary>Open the card<span class="visually-hidden">: {{ p.name }}</span></summary>
+            <dl><dt>The job</dt><dd>{{ p.job | smartify }}</dd><dt>My part</dt><dd>{{ p.did | smartify }}</dd><dt>The result</dt><dd>{{ p.result | smartify }}</dd><dt>Role</dt><dd>{{ p.role }}</dd><dt>Way of working</dt><dd>{{ p.way }}</dd></dl>
+            {% if p.tool %}{% assign path = "/toolkit/" | append: p.tool | append: "/" %}{% for t in tools %}{% if t.url == path %}<p class="job-tool">A tool behind it: <a href="{{ t.url | relative_url }}">{{ t.topic }}</a></p>{% endif %}{% endfor %}{% endif %}
+          </details>
+        </li>{% endfor %}
+      </ul>
+    </section>
+
+    <section class="profile-band" aria-labelledby="team-title"><div class="wrap-wide">
+      <h2 id="team-title">Nobody delivers alone</h2>
+      <p class="profile-intro">These are the 15 people I work with today, by role.</p>
+      {% include profile-team.html %}
+    </div></section>
+
+    <section class="wrap-wide profile-part tone-3" aria-labelledby="tools-title">
+      <h2 id="tools-title">I use these tools. You can learn them here.</h2>
+      <p class="profile-intro">They are part of my daily project work. In the PM Toolkit, each one comes with a story, a small game and a free template.</p>
+      <ul class="tool-belt">{% for s in site.data.stages %}{% for t in tools %}{% if t.stage == s.key %}<li class="tone-{{ s.tone }}"><a href="{{ t.url | relative_url }}"><small>{{ s.title }}</small>{{ t.topic }}</a></li>{% endif %}{% endfor %}{% endfor %}</ul>
+    </section>
+
+{% if page.open_to_collaboration %}    <section class="profile-band next-band" id="next-project" aria-labelledby="next-title"><div class="wrap-wide">
+      <h2 id="next-title">Our next project?</h2>
+      <p class="profile-intro">I am open to new challenges and collaborations. Every project starts with a charter, so here is one for us.</p>
+      <div class="role-charter">
+        <p class="role-head"><b>Project charter</b> <span>Status: open for collaboration</span></p>
+        <h3>Where I can add value</h3>
+        <ul class="role-cards">
+          <li class="tone-1"><b>Project management</b><span>One project, from the first idea to closure: scope, plan, risks, budget, testing and go-live.</span><small>Proof: an ERP system moved to Azure with zero downtime</small></li>
+          <li class="tone-3"><b>Delivery management</b><span>Several projects at once: shared teams, client leadership, vendors and steady releases.</span><small>Proof: a team of about 15, with 6 specialists shared across projects</small></li>
+          <li class="tone-4"><b>PMO</b><span>One clear way of working: governance, change control, status reports and KPI dashboards.</span><small>Proof: charters, RAID logs and change control in my daily work</small></li>
+        </ul>
+        <dl class="role-facts">
+          <div><dt>What I bring</dt><dd>PMP&reg;, 16+ years of experience, cloud knowledge with Azure and AWS, and Agile, Waterfall or Hybrid delivery</dd></div>
+          <div><dt>First step</dt><dd>A short talk about your project and its biggest challenge</dd></div>
+        </dl>
+        <div class="role-sign"><p><b>Deepak Kumar Tyagi</b><span>{{ site.author_role }}</span></p><p><a href="#hello">Your signature here</a><span>Sponsor</span></p></div>
+      </div>
+    </div></section>
+
+{% endif %}    <section class="wrap-wide profile-part" id="hello" aria-labelledby="hello-title"><div class="hello">
+      <div><h2 id="hello-title">Let us talk about projects</h2>
+      <p>Do you have a project, a question, or an idea for an episode? Write to me directly, or send me a message on LinkedIn.</p>
+      <p class="hello-mail"><span data-mail="{{ page.email_name }}" data-at="{{ page.email_domain }}">{{ page.email_name }} (at) {{ page.email_domain }}</span></p></div>
+      <p class="actions"><a class="button" href="{{ page.linkedin }}" target="_blank" rel="me noopener">Connect on LinkedIn</a></p>
+    </div></section>
+  </main>
+  {% include footer.html %}
+</body>
+</html>

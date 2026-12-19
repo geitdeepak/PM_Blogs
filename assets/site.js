@@ -934,3 +934,244 @@
     });
   }
 })();
+
+// Profile page: turn the access card, choose projects, show who is shared
+(function () {
+  var pass = document.querySelector('[data-pass]');
+  if (!pass) return;
+  var turn = pass.querySelector('.pass-turn');
+  pass.classList.add('can-turn');
+  turn.hidden = false;
+  turn.addEventListener('click', function () {
+    turn.setAttribute('aria-pressed', pass.classList.toggle('is-turned'));
+  });
+
+  var wall = document.querySelector('[data-wall]'), buttons = Array.from(wall.querySelectorAll('.wall-filter button'));
+  var jobs = Array.from(wall.querySelectorAll('.job')), count = wall.querySelector('[data-wall-count]');
+  wall.querySelector('.wall-filter').hidden = false;
+  buttons.forEach(function (b) {
+    b.addEventListener('click', function () {
+      buttons.forEach(function (o) { o.setAttribute('aria-pressed', o === b); });
+      jobs.forEach(function (j) { j.hidden = b.dataset.kind !== '' && j.dataset.kind !== b.dataset.kind; });
+      count.textContent = jobs.filter(function (j) { return !j.hidden; }).length + ' projects shown';
+    });
+  });
+
+  var team = document.querySelector('[data-team]'), who = team.querySelector('.team-button');
+  team.classList.add('can-choose');
+  who.hidden = false;
+  who.addEventListener('click', function () {
+    var on = team.classList.toggle('is-on');
+    who.setAttribute('aria-pressed', on);
+  });
+})();
+
+// Profile page: walk through the career. One number (0 to 1000) moves the road, the year and the line on the Gantt chart.
+(function () {
+  var walk = document.querySelector('[data-walk]');
+  if (!walk) return;
+  var view = walk.querySelector('.walk-window'), world = walk.querySelector('.walk-world'), hills = walk.querySelector('.walk-hills');
+  var walker = walk.querySelector('.walker'), yearBox = walk.querySelector('.walk-year'), text = walk.querySelector('.walk-text');
+  var slider = walk.querySelector('input'), play = walk.querySelector('.walk-play'), bag = Array.from(walk.querySelectorAll('.walk-bag li'));
+  var gantt = document.querySelector('.gantt'), calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  // Interesting years get more road than quiet ones
+  var years = [2001, 2007, 2008.6, 2012, 2021.9, 2022.85, 2026.1, 2026.95], road = [250, 880, 1030, 1700, 2500, 3420, 4200, 4520];
+  var start = 2001, span = 26, at = 0, frame, target, lastStep, rest, shown;
+
+  var rows = Array.from(gantt.querySelectorAll('.gantt-row')).map(function (d) {
+    var row = document.createElement('div'), go = document.createElement('button'), line = document.createElement('u');
+    row.className = d.className;
+    go.className = 'gantt-go';
+    go.type = 'button';
+    go.append.apply(go, Array.from(d.querySelector('summary').childNodes));
+    go.querySelector('.gantt-track').append(line);
+    row.append(go);
+    d.replaceWith(row);
+    var item = { row: row, line: line, from: +d.dataset.from, to: +d.dataset.to, name: go.querySelector('b').textContent, tone: d.className.match(/tone-\d/)[0], text: d.querySelector('.gantt-text') };
+    go.addEventListener('click', function () {
+      // On small screens the road is above the chart, so bring it back into view
+      if (view.getBoundingClientRect().bottom < 260) walk.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' });
+      stop();
+      travel(toValue(Math.min(item.from + Math.min(.4, (item.to - item.from) / 2), item.to)), 1800);
+    });
+    return item;
+  });
+
+  function between(x, a, b) {
+    for (var i = 1; i < a.length - 1 && x > a[i]; i++);
+    return b[i - 1] + (Math.min(Math.max(x, a[0]), a[a.length - 1]) - a[i - 1]) / (a[i] - a[i - 1]) * (b[i] - b[i - 1]);
+  }
+  function toValue(year) { return (between(year, years, road) - road[0]) / (road[road.length - 1] - road[0]) * 1000; }
+
+  function draw(value, first) {
+    var x = road[0] + value / 1000 * (road[road.length - 1] - road[0]), year = between(x, road, years), back = value < at;
+    if (!first && Math.abs(value - at) > .01) {
+      walker.classList.toggle('is-back', back);
+      walker.classList.add('is-walking');
+      clearTimeout(rest);
+      rest = setTimeout(function () { walker.classList.remove('is-walking', 'is-back'); }, 180);
+    }
+    at = value;
+    slider.value = value;
+    world.style.transform = 'translateX(' + (view.clientWidth * .34 - x - 400) + 'px)';
+    hills.style.transform = 'translateX(' + (-x * .22) + 'px)';
+    yearBox.textContent = Math.floor(year);
+    view.dataset.era = year < 2008 ? 'student' : year < 2021.9 ? 'trainer' : year < 2022.85 ? 'cloud' : 'manager';
+    bag.forEach(function (li) {
+      var ahead = year < +li.dataset.from;
+      li.classList.toggle('is-new', !first && !ahead && li.classList.contains('is-ahead') || li.classList.contains('is-new') && !ahead);
+      li.classList.toggle('is-ahead', ahead);
+    });
+    view.classList.toggle('has-medal', year >= 2012);
+    var current = rows[0];
+    rows.forEach(function (r) {
+      var active = year >= r.from && year <= r.to;
+      r.row.classList.toggle('is-active', active);
+      r.line.style.left = (year - start) / span * 100 + '%';
+      if (year >= r.from && (active || current.to < r.from) && (active || r.to > current.to)) current = r;
+    });
+    slider.setAttribute('aria-valuetext', Math.floor(year) + ', ' + current.name);
+    if (current !== shown) {
+      shown = current;
+      var name = document.createElement('p');
+      name.className = 'walk-name';
+      name.textContent = current.name;
+      text.className = 'walk-text ' + current.tone;
+      text.replaceChildren(name);
+      Array.from(current.text.children).forEach(function (p) { text.append(p.cloneNode(true)); });
+    }
+  }
+
+  function stop() {
+    cancelAnimationFrame(frame);
+    target = null;
+    play.textContent = at > 999 ? 'Walk again' : 'Walk with me';
+  }
+  function travel(to, time) {
+    if (calm.matches) { draw(to); return; }
+    var from = at, began;
+    frame = requestAnimationFrame(function tick(now) {
+      began = began || now;
+      var t = Math.min((now - began) / time, 1);
+      draw(from + (to - from) * (t < .5 ? 2 * t * t : 1 - Math.pow(2 - 2 * t, 2) / 2));
+      if (t < 1) frame = requestAnimationFrame(tick); else stop();
+    });
+  }
+  play.addEventListener('click', function () {
+    if (target) { stop(); return; }
+    cancelAnimationFrame(frame);
+    if (at > 999) draw(0, true);
+    if (calm.matches) {
+      // Without motion, each press goes to the next stop
+      var next = rows.map(function (r) { return toValue(r.from + .05); }).sort(function (a, b) { return a - b; }).find(function (v) { return v > at + 1; });
+      draw(next === undefined ? 1000 : next);
+      stop();
+      return;
+    }
+    target = 1000;
+    play.textContent = 'Stop';
+    lastStep = 0;
+    frame = requestAnimationFrame(function tick(now) {
+      var gone = lastStep ? Math.min(now - lastStep, 50) : 0;
+      lastStep = now;
+      draw(Math.min(at + gone / 26, 1000));
+      if (at < 1000) frame = requestAnimationFrame(tick); else stop();
+    });
+  });
+  slider.addEventListener('input', function () { var v = +slider.value; stop(); draw(v); stop(); });
+  window.addEventListener('resize', function () { draw(at, true); });
+
+  view.style.overflow = 'hidden';
+  walk.querySelector('.walk-controls').hidden = text.hidden = false;
+  gantt.classList.add('can-walk');
+  // Open at today. "Walk with me" then starts at the beginning
+  draw(1000, true);
+})();
+
+// Profile page: go-live night. Three evenings, one decision each.
+(function () {
+  var game = document.querySelector('[data-night]');
+  if (!game) return;
+  var nights = Array.from(game.querySelectorAll('.nights > li')), buttons = game.querySelector('.night-buttons');
+  var reply = game.querySelector('.night-reply'), next = game.querySelector('.night-next'), n = 0, right = 0;
+  function show() {
+    nights.forEach(function (li, i) { li.hidden = i !== n; });
+    buttons.hidden = false;
+    next.hidden = true;
+    reply.textContent = '';
+    game.classList.remove('is-live');
+  }
+  buttons.addEventListener('click', function (e) {
+    var say = e.target.dataset.say;
+    if (!say) return;
+    var good = say === nights[n].dataset.answer, last = n === nights.length - 1;
+    if (good) right++;
+    reply.replaceChildren();
+    reply.append(good ? 'Good decision. ' : 'Careful. ');
+    Array.from(nights[n].querySelector('.night-answer').childNodes).forEach(function (c) { reply.append(c.cloneNode(true)); });
+    if (last) {
+      game.classList.add('is-live');
+      reply.append(' Good morning! The system is in the cloud, and nobody had to stop working. You decided well on ' + right + ' of 3 nights.');
+    }
+    buttons.hidden = true;
+    next.hidden = false;
+    next.textContent = last ? 'Play again' : 'Next night';
+    next.focus({ preventScroll: true });
+  });
+  next.addEventListener('click', function () {
+    n = (n + 1) % nights.length;
+    if (!n) right = 0;
+    show();
+    buttons.querySelector('button').focus({ preventScroll: true });
+  });
+  game.classList.add('can-play');
+  show();
+})();
+
+// Profile page: swing the access card by hand
+(function () {
+  var pass = document.querySelector('[data-pass]');
+  if (!pass || !window.PointerEvent || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var card = pass.querySelector('.pass-card'), angle = 0, speed = 0, from, held = false, frame;
+  var set = function () { pass.style.transform = 'rotate(' + angle + 'deg)'; };
+  pass.classList.add('can-swing');
+  card.addEventListener('pointerdown', function (e) {
+    held = true;
+    from = e.clientX - angle * -5;
+    speed = 0;
+    cancelAnimationFrame(frame);
+    pass.style.animation = 'none';
+    set();
+    pass.classList.add('is-held');
+    card.setPointerCapture(e.pointerId);
+  });
+  card.addEventListener('pointermove', function (e) {
+    if (!held) return;
+    var to = Math.max(-28, Math.min(28, (e.clientX - from) / -5));
+    speed = (to - angle) * .6;
+    angle = to;
+    set();
+  });
+  var drop = function () {
+    if (!held) return;
+    held = false;
+    pass.classList.remove('is-held');
+    frame = requestAnimationFrame(function swing() {
+      speed = (speed - angle * .02) * .975;
+      angle += speed;
+      set();
+      if (Math.abs(angle) > .1 || Math.abs(speed) > .02) frame = requestAnimationFrame(swing);
+      else { angle = 0; set(); }
+    });
+  };
+  card.addEventListener('pointerup', drop);
+  card.addEventListener('pointercancel', drop);
+})();
+
+// Profile page: the email link is put together here, so simple robots do not find the address in the page
+document.querySelectorAll('[data-mail]').forEach(function (s) {
+  var a = document.createElement('a'), address = s.dataset.mail + '@' + s.dataset.at;
+  a.href = 'mailto:' + address;
+  a.textContent = address;
+  s.replaceWith(a);
+});

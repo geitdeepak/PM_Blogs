@@ -1,0 +1,55 @@
+# The career chart on the Profile page, oldest first.
+# from and to are years. 2021.9 means late 2021. "now" ends at the Today line.
+- name: BCA
+  kind: Study
+  tone: 4
+  from: 2001
+  to: 2004
+  when: 2001 to 2004
+  place: GEIT, Dehradun
+  text: Bachelor of Computer Applications. This is where the computer part of the story begins.
+
+- name: MCA
+  kind: Study
+  tone: 4
+  from: 2004
+  to: 2007
+  when: 2004 to 2007
+  place: GEIT, Dehradun
+  text: Master of Computer Applications.
+
+- name: Training and leadership
+  kind: Work
+  tone: 3
+  from: 2008.6
+  to: 2021.9
+  when: August 2008 to December 2021
+  place: Uttaranchal University, GNIOT and NIET
+  text: As Associate Dean for Academics and MCA Coordinator, I managed faculty teams, department operations, curriculum planning and placement programmes. I also delivered technical training in cloud computing, data structures and programming. This is where my stakeholder management, governance and people leadership began.
+
+- name: M.Tech
+  kind: Study
+  tone: 4
+  from: 2010
+  to: 2012
+  when: 2010 to 2012
+  place: UPTU, Lucknow
+  text: Software Engineering, completed as a Gold Medalist. The chart shows that I achieved it alongside my professional role.
+
+- name: Cloud projects
+  kind: Work
+  tone: 5
+  from: 2021.9
+  to: 2022.85
+  when: December 2021 to November 2022
+  place: Spektra Systems
+  text: As Cloud Project Consultant, I delivered online practice labs on Azure, AWS and Google Cloud for several clients at the same time. Automation cut the manual work by about half.
+
+- name: Leading projects
+  kind: Work
+  tone: 1
+  from: 2022.85
+  to: now
+  when: November 2022 to today
+  place: Ceekh Edunix Private Limited, Noida
+  text: As Senior Manager, I lead client and in-house projects from the first idea to closure, with a team of about 15 people.
