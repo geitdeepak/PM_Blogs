@@ -9,6 +9,7 @@ image: /blogs/episode-04/images/cover-illustration.png
 image_alt: "Illustration: a Project Manager in an office, connected by dotted lines to five areas: scope, schedule, communication, people and risks. Two team members work at desks."
 quiz: /exam-prep/quiz-04/
 next_episode: "Episode 05: Understanding PMBOK: Why It Matters in Modern Project Management"
+next_url: /episode-05/
 ---
 Imagine this situation.
 
