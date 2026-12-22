@@ -1,0 +1,16 @@
+<figure class="diagram slip-game" data-slip>
+<figcaption>Your turn: what if it is late?</figcaption>
+<p class="slip-intro">The learning platform schedule, in working days. Go-live is at the end of day 37. Make an activity two days late, and watch what happens to go-live. Which ones can slip without moving it?</p>
+<ol class="gantt" style="--n:45">
+<li class="is-crit" data-id="A" data-d="5" data-pre=""><span class="g-name"><b>A</b> Project plan<small>5 days &middot; critical</small></span><span class="g-track"><i class="g-bar" style="--s:0;--d:5"></i><i class="g-float" style="--s:5;--d:0"></i></span></li>
+<li data-id="B" data-d="15" data-pre="A"><span class="g-name"><b>B</b> Company login<small>15 days &middot; float 5</small></span><span class="g-track"><i class="g-bar" style="--s:5;--d:15"></i><i class="g-float" style="--s:20;--d:5"></i></span></li>
+<li class="is-crit" data-id="C" data-d="10" data-pre="A"><span class="g-name"><b>C</b> Clean the staff data<small>10 days &middot; critical</small></span><span class="g-track"><i class="g-bar" style="--s:5;--d:10"></i><i class="g-float" style="--s:15;--d:0"></i></span></li>
+<li class="is-crit" data-id="D" data-d="10" data-pre="C"><span class="g-name"><b>D</b> Move the staff records<small>10 days &middot; critical</small></span><span class="g-track"><i class="g-bar" style="--s:15;--d:10"></i><i class="g-float" style="--s:25;--d:0"></i></span></li>
+<li data-id="E" data-d="12" data-pre="A"><span class="g-name"><b>E</b> Move the ten courses<small>12 days &middot; float 8</small></span><span class="g-track"><i class="g-bar" style="--s:5;--d:12"></i><i class="g-float" style="--s:17;--d:8"></i></span></li>
+<li class="is-crit" data-id="F" data-d="10" data-pre="B D E"><span class="g-name"><b>F</b> User acceptance test<small>10 days &middot; critical</small></span><span class="g-track"><i class="g-bar" style="--s:25;--d:10"></i><i class="g-float" style="--s:35;--d:0"></i></span></li>
+<li data-id="G" data-d="3" data-pre="E"><span class="g-name"><b>G</b> Train the HR administrators<small>3 days &middot; float 15</small></span><span class="g-track"><i class="g-bar" style="--s:17;--d:3"></i><i class="g-float" style="--s:20;--d:15"></i></span></li>
+<li class="is-crit" data-id="H" data-d="2" data-pre="F G"><span class="g-name"><b>H</b> Go-live<small>2 days &middot; critical</small></span><span class="g-track"><i class="g-bar" style="--s:35;--d:2"></i><i class="g-float" style="--s:37;--d:0"></i></span></li>
+</ol>
+<p class="g-axis" aria-hidden="true"><span>Day 0</span><span>Day 15</span><span>Day 30</span><span>Day 45</span></p>
+<p class="g-key"><span><b class="k-crit"></b>Critical path</span><span><b class="k-bar"></b>Other activities</span><span><b class="k-float"></b>Float</span></p>
+</figure>

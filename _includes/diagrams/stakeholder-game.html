@@ -1,0 +1,23 @@
+<figure class="diagram seat-game" data-seat>
+<figcaption>Your turn: seat everyone at the right table</figcaption>
+<p class="seat-intro">Seven people from the learning platform project are waiting at the door. Read each card, and tap the table where the person belongs.</p>
+<ol class="seat-guests">
+<li data-right="close" data-short="Sponsor"><img class="face" src="{{ '/assets/cast/sponsor.svg' | relative_url }}" alt="" width="210" height="210"><div><b>HR Director, the sponsor</b><p>Pays for the project, and asks about it every week.</p><p class="seat-why tone-3"><strong>Manage closely.</strong> Much power and much interest. Talk every week, and decide together.</p></div></li>
+<li data-right="satisfied" data-short="CFO" data-who="cfo"><img class="face" src="{{ '/assets/cast/finance-think.svg' | relative_url }}" alt="" width="210" height="210"><div><b>Chief Financial Officer (CFO)</b><p>Signs the budget. Reads one page a month, and nothing more.</p><p class="seat-why tone-3"><strong>Keep satisfied.</strong> Much power, little interest. Keep it short, and never surprise them about money.</p></div></li>
+<li data-right="close" data-short="IT security"><img class="face" src="{{ '/assets/cast/security.svg' | relative_url }}" alt="" width="210" height="210"><div><b>Head of IT security</b><p>Must approve the new company login, and asks for every detail.</p><p class="seat-why tone-3"><strong>Manage closely.</strong> They can stop the go-live, and they care. Invite them to the design meetings from the first month.</p></div></li>
+<li data-right="informed" data-short="Staff"><img class="face" src="{{ '/assets/cast/employee.svg' | relative_url }}" alt="" width="210" height="210"><div><b>900 employees</b><p>Will use the system every year. They cannot stop the project, but they will talk about it.</p><p class="seat-why tone-3"><strong>Keep informed.</strong> Little power one by one, and much interest. Give them regular news and a place to ask questions.</p></div></li>
+<li data-right="informed" data-short="Trainers"><img class="face" src="{{ '/assets/cast/training-head.svg' | relative_url }}" alt="" width="210" height="210"><div><b>The trainers</b><p>Will move their courses to the new system, and worry about extra work.</p><p class="seat-why tone-3"><strong>Keep informed.</strong> They care a lot. Show them early how their work will change, and listen to their worries.</p></div></li>
+<li data-right="monitor" data-short="Facilities"><img class="face" src="{{ '/assets/cast/facilities.svg' | relative_url }}" alt="" width="210" height="210"><div><b>Facilities team</b><p>Will book one training room for March.</p><p class="seat-why tone-3"><strong>Monitor.</strong> Little power, little interest. One clear email at the right time is enough.</p></div></li>
+<li data-right="close" data-short="CFO" data-move="cfo"><img class="face" src="{{ '/assets/cast/finance-worried.svg' | relative_url }}" alt="" width="210" height="210"><div><b>Three months later: the CFO again</b><p>The vendor asks for &#8377;5 lakh more. Now the CFO reads every report. Where does the CFO sit now?</p><p class="seat-why tone-3"><strong>Manage closely.</strong> The interest went up, so the CFO moves to the top table. A stakeholder map is not a photo. Draw it again when something changes.</p></div></li>
+</ol>
+<div class="seat-board">
+<p class="seat-axis seat-axis-y" aria-hidden="true">More power</p>
+<ul class="seat-tables">
+<li class="tone-5" data-t="satisfied" data-p="1" data-i="0"><b>Keep satisfied</b><span class="seat-rule">Much power, little interest</span></li>
+<li class="tone-2" data-t="close" data-p="1" data-i="1"><b>Manage closely</b><span class="seat-rule">Much power, much interest</span></li>
+<li class="tone-3" data-t="monitor" data-p="0" data-i="0"><b>Monitor</b><span class="seat-rule">Little power, little interest</span></li>
+<li class="tone-1" data-t="informed" data-p="0" data-i="1"><b>Keep informed</b><span class="seat-rule">Little power, much interest</span></li>
+</ul>
+<p class="seat-axis seat-axis-x" aria-hidden="true">More interest</p>
+</div>
+</figure>

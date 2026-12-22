@@ -9,6 +9,7 @@ image: /blogs/episode-05/images/cover-illustration.png
 image_alt: "Illustration: two colleagues disagree about Agile and fixed dates, while a Project Manager points to three stacked layers: 6 principles, 7 domains and tailoring."
 quiz: /exam-prep/quiz-05/
 next_episode: "Episode 06: The Six Core Principles of PMBOK: A Practical Guide for Project Managers"
+next_url: /episode-06/
 ---
 Imagine you are assigned to manage a software development project.
 

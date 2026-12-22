@@ -7,7 +7,7 @@
 <ul class="stops">{% for tool in tools %}<li><a href="{{ tool.url | relative_url }}">{{ tool.topic }}</a></li>{% endfor %}{% if stage.planned %}{% assign names = stage.planned | split: ", " %}{% for name in names %}<li class="is-planned">{{ name }}<span class="visually-hidden"> (coming later)</span></li>{% endfor %}{% endif %}</ul>
 </li>{% endfor %}
 </ol>
-<p class="rail-key"><span class="stop-open">Open: click and start</span><span class="stop-planned">Coming later</span></p>
+{% assign any_planned = false %}{% for s in site.data.stages %}{% if s.planned %}{% assign any_planned = true %}{% endif %}{% endfor %}<p class="rail-key"><span class="stop-open">Open: click and start</span>{% if any_planned %}<span class="stop-planned">Coming later</span>{% endif %}</p>
 </section>
 {% for stage in site.data.stages %}{% assign tools = include.items | where: "stage", stage.key | sort: "number" %}
 <section class="stage tone-{{ stage.tone }}" id="{{ stage.key }}" aria-labelledby="{{ stage.key }}-title">

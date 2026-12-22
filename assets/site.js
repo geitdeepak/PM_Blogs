@@ -1175,3 +1175,750 @@ document.querySelectorAll('[data-mail]').forEach(function (s) {
   a.textContent = address;
   s.replaceWith(a);
 });
+
+// PM Toolkit, Start 02: seat each stakeholder at the right table of the power and interest grid
+(function () {
+  var game = document.querySelector('[data-seat]');
+  if (!game) return;
+  var make = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  var list = game.querySelector('.seat-guests'), guests = Array.from(list.children), tables = Array.from(game.querySelectorAll('.seat-tables > li'));
+  var stage = make('div', 'seat-stage'), count = make('p', 'seat-count'), card = make('div', 'seat-card'), hint = make('p', 'seat-hint'), next = make('button', 'button');
+  var end = make('p', 'seat-end'), now = 0, missed = false, first = 0;
+  hint.setAttribute('role', 'status');
+  end.setAttribute('role', 'status');
+  next.type = 'button';
+  stage.append(count, card, hint, end, next);
+  list.before(stage);
+  list.hidden = true;
+  tables.forEach(function (t) {
+    var pick = make('button', 'seat-pick'), chairs = make('div', 'seat-chairs');
+    pick.type = 'button';
+    while (t.firstChild) pick.append(t.firstChild);
+    t.append(pick, chairs);
+    t.pick = pick;
+    t.chairs = chairs;
+    pick.addEventListener('click', function () { choose(t); });
+  });
+  var lock = function (on) { tables.forEach(function (t) { t.pick.disabled = on; }); };
+  var show = function () {
+    var g = guests[now];
+    missed = false;
+    count.textContent = 'Card ' + (now + 1) + ' of ' + guests.length;
+    card.innerHTML = '';
+    card.append(g.querySelector('.face').cloneNode(), g.querySelector('div').cloneNode(true));
+    card.querySelector('.seat-why').hidden = true;
+    card.querySelector('b').tabIndex = -1;
+    hint.textContent = '';
+    next.hidden = true;
+    lock(false);
+  };
+  var choose = function (t) {
+    var g = guests[now], right = tables.filter(function (x) { return x.dataset.t === g.dataset.right; })[0];
+    if (t !== right) {
+      missed = true;
+      t.classList.remove('is-wrong');
+      void t.offsetWidth;
+      t.classList.add('is-wrong');
+      hint.textContent = t.dataset.p !== right.dataset.p
+        ? (right.dataset.p === '1' ? 'Look again at the power. This person can change or stop the project.' : 'Look again at the power. This person cannot change the project much alone.')
+        : (right.dataset.i === '1' ? 'Look again at the interest. This person cares a lot about the project.' : 'Look again at the interest. This person does not follow the project closely.');
+      return;
+    }
+    if (!missed) first++;
+    if (g.dataset.move) {
+      var old = game.querySelector('.seat-chip[data-who="' + g.dataset.move + '"]');
+      if (old) old.classList.add('is-gone');
+    }
+    var chip = make('span', 'seat-chip'), pic = g.querySelector('.face').cloneNode();
+    pic.className = '';
+    chip.append(pic, document.createTextNode(g.dataset.short));
+    if (g.dataset.who) chip.dataset.who = g.dataset.who;
+    t.chairs.append(chip);
+    lock(true);
+    hint.textContent = '';
+    var why = card.querySelector('.seat-why');
+    why.hidden = false;
+    why.insertBefore(document.createTextNode('Right: '), why.firstChild);
+    now++;
+    next.textContent = now < guests.length ? 'Next card' : 'See the result';
+    next.hidden = false;
+    next.focus({ preventScroll: true });
+  };
+  next.addEventListener('click', function () {
+    if (next.dataset.again) {
+      delete next.dataset.again;
+      now = first = 0;
+      end.textContent = '';
+      game.querySelectorAll('.seat-chip').forEach(function (c) { c.remove(); });
+      show();
+      card.querySelector('b').focus({ preventScroll: true });
+      return;
+    }
+    if (now < guests.length) { show(); card.querySelector('b').focus({ preventScroll: true }); return; }
+    card.innerHTML = '';
+    count.textContent = '';
+    end.textContent = first + ' of ' + guests.length + ' at the right table on the first try. Look at the grey CFO: people change tables, so draw the map again when something changes.';
+    next.textContent = 'Play again';
+    next.dataset.again = '1';
+  });
+  show();
+})();
+
+// PM Toolkit, Start 03: answer the TRIP questions, and the dial moves towards the train, the taxi or both
+(function () {
+  var game = document.querySelector('[data-dial]');
+  if (!game) return;
+  var make = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  var list = game.querySelector('.dial-projects'), projects = Array.from(list.children);
+  var stage = make('div', 'dial-stage'), count = make('p', 'dial-count'), card = make('div'), box = make('div', 'dial-box'), dial = make('div', 'dial'), needle = make('i', 'dial-needle'), labels = make('p', 'dial-labels');
+  var ask = make('div', 'dial-ask'), q = make('b', 'dial-q'), buttons = make('div', 'fruit-buttons'), hint = make('p', 'dial-hint'), done = make('ul', 'dial-done'), out = make('div'), next = make('button', 'button');
+  var p = 0, k = 0, total = 0, first = 0, all = 0, missed = false;
+  ['Train', 'Both', 'Taxi'].forEach(function (t) { labels.append(make('span', '', t)); });
+  labels.setAttribute('aria-hidden', 'true');
+  dial.append(needle);
+  box.append(dial, labels);
+  box.setAttribute('role', 'img');
+  hint.setAttribute('role', 'status');
+  out.setAttribute('role', 'status');
+  q.tabIndex = -1;
+  next.type = 'button';
+  ask.append(q, buttons, hint);
+  stage.append(count, card, box, done, ask, out, next);
+  list.before(stage);
+  list.hidden = true;
+  var point = function () {
+    needle.style.setProperty('--a', (total * 20) + 'deg');
+    box.setAttribute('aria-label', 'The dial points to ' + (total <= -2 ? 'the train.' : total >= 2 ? 'the taxi.' : 'both.'));
+  };
+  var question = function () {
+    var li = projects[p].querySelectorAll('.dial-qs > li')[k], title = li.querySelector('b').textContent;
+    missed = false;
+    q.textContent = title;
+    buttons.innerHTML = '';
+    hint.textContent = '';
+    li.dataset.options.split('|').forEach(function (name, i) {
+      var b = make('button', 'guess', name);
+      b.type = 'button';
+      b.addEventListener('click', function () {
+        if (i !== Number(li.dataset.right)) {
+          missed = true;
+          b.disabled = true;
+          hint.textContent = li.dataset.hint;
+          return;
+        }
+        all++;
+        if (!missed) first++;
+        total += i ? 1 : -1;
+        point();
+        var row = make('li', i ? 'tone-5' : 'tone-1');
+        row.append(make('b', '', title.split(':')[0]), li.querySelector('.dial-why').cloneNode(true));
+        done.append(row);
+        k++;
+        if (k < 4) { question(); q.focus({ preventScroll: true }); return; }
+        ask.hidden = true;
+        out.innerHTML = '';
+        out.append(projects[p].querySelector('.dial-result').cloneNode(true));
+        p++;
+        next.textContent = p < projects.length ? 'Next project' : 'See your score';
+        next.hidden = false;
+        next.focus({ preventScroll: true });
+      });
+      buttons.append(b);
+    });
+  };
+  var project = function () {
+    k = total = 0;
+    point();
+    done.innerHTML = out.innerHTML = card.innerHTML = '';
+    var c = projects[p].querySelector('.dial-card').cloneNode(true);
+    c.querySelector('b').tabIndex = -1;
+    card.append(c);
+    count.textContent = 'Project ' + (p + 1) + ' of ' + projects.length;
+    ask.hidden = box.hidden = false;
+    next.hidden = true;
+    question();
+  };
+  next.addEventListener('click', function () {
+    if (next.dataset.again) { delete next.dataset.again; p = first = all = 0; }
+    if (p < projects.length) { project(); card.querySelector('b').focus({ preventScroll: true }); return; }
+    done.innerHTML = card.innerHTML = out.innerHTML = count.textContent = '';
+    box.hidden = true;
+    out.append(make('p', 'dial-end', first + ' of ' + all + ' answers right on the first try. Remember the third project: one clear goal, and still two rides.'));
+    next.textContent = 'Play again';
+    next.dataset.again = '1';
+    next.focus({ preventScroll: true });
+  });
+  project();
+})();
+
+// PM Toolkit, Plan 02: find the mistakes in a draft WBS, then name the missing box
+(function () {
+  var game = document.querySelector('[data-wbs]');
+  if (!game) return;
+  var make = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  var boxes = Array.from(game.querySelectorAll('.wbs-l3 > li')), level2 = game.querySelector('.wbs-l2');
+  var keys = boxes.filter(function (b) { return b.dataset.bad; }).length;
+  var panel = make('div', 'wbs-panel'), count = make('p', 'wbs-count'), say = make('p', 'wbs-say'), ask = make('div'), again = make('button', 'button', 'Play again');
+  var found = 0, misses = 0, added = null;
+  game.querySelector('.wbs-answers').hidden = true;
+  say.setAttribute('role', 'status');
+  again.type = 'button';
+  panel.append(count, say, ask, again);
+  game.append(panel);
+  var update = function () { count.textContent = 'Mistakes found: ' + found + ' of ' + keys; };
+  var missing = function () {
+    var q = make('p', 'wbs-q', 'Well found. One more problem: the charter promises a platform that real people use from 1 April. Which box is missing?');
+    var row = make('div', 'fruit-buttons'), hint = make('p', 'wbs-say');
+    hint.setAttribute('role', 'status');
+    game.dataset.missing.split('|').forEach(function (name, i) {
+      var b = make('button', 'guess', name);
+      b.type = 'button';
+      b.addEventListener('click', function () {
+        if (i !== Number(game.dataset.missingRight)) {
+          misses++;
+          b.disabled = true;
+          hint.textContent = 'Not this one. Think of the last busy weeks, before and after 1 April.';
+          return;
+        }
+        row.remove();
+        hint.remove();
+        q.remove();
+        added = make('li', 'tone-1 is-new');
+        added.append(make('p', 'wbs-head'));
+        added.firstChild.append(make('span', '', '1.6'), document.createTextNode(name));
+        level2.append(added);
+        say.innerHTML = game.dataset.missingWhy;
+        ask.append(make('p', 'wbs-end', 'All six problems found' + (misses ? ', with ' + misses + (misses === 1 ? ' wrong tap.' : ' wrong taps.') : ', without a single wrong tap!') + ' This is what a review with the team does.'));
+        again.hidden = false;
+        again.focus({ preventScroll: true });
+      });
+      row.append(b);
+    });
+    ask.append(q, row, hint);
+  };
+  boxes.forEach(function (li) {
+    var b = make('button', 'wbs-pick');
+    b.type = 'button';
+    while (li.firstChild) b.append(li.firstChild);
+    li.append(b);
+    b.addEventListener('click', function () {
+      if (li.classList.contains('is-found') || found === keys) return;
+      if (li.dataset.bad) {
+        li.classList.add('is-found');
+        found++;
+        say.innerHTML = li.dataset.why;
+        update();
+        if (found === keys) missing();
+        return;
+      }
+      misses++;
+      li.classList.add('is-ok');
+      say.textContent = li.dataset.ok || 'This box is fine: a clear result, small enough to estimate, with one owner.';
+    });
+  });
+  again.addEventListener('click', function () {
+    found = misses = 0;
+    boxes.forEach(function (li) { li.classList.remove('is-found', 'is-ok'); });
+    if (added) added.remove();
+    ask.innerHTML = say.innerHTML = '';
+    again.hidden = true;
+    update();
+    boxes[0].querySelector('button').focus({ preventScroll: true });
+  });
+  again.hidden = true;
+  update();
+})();
+
+// PM Toolkit, Plan 03: a three-point calculator. Change the three numbers and see the averages, the spread and the range
+(function () {
+  var calc = document.querySelector('[data-pert]');
+  if (!calc) return;
+  var make = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  var inputs = {}, out = {};
+  calc.querySelectorAll('input[data-k]').forEach(function (i) { i.readOnly = false; inputs[i.dataset.k] = i; });
+  calc.querySelectorAll('[data-out]').forEach(function (e) { out[e.dataset.out] = e; });
+  out.say.setAttribute('role', 'status');
+  var line = make('div', 'est-line');
+  line.setAttribute('aria-hidden', 'true');
+  calc.querySelector('.est-out').before(line);
+  var n = function (v) { var r = Math.round(v * 10) / 10; return String(r); };
+  var draw = function () {
+    var o = parseFloat(inputs.o.value), m = parseFloat(inputs.m.value), p = parseFloat(inputs.p.value);
+    if (![o, m, p].every(isFinite) || o < 0 || !(o <= m && m <= p)) {
+      ['tri', 'pert', 'sd'].forEach(function (k) { out[k].textContent = '\u2013'; });
+      out.say.textContent = 'Check the numbers: the best case must be the smallest, and the worst case the biggest.';
+      out.say.classList.add('is-bad');
+      line.hidden = true;
+      return;
+    }
+    var tri = (o + m + p) / 3, pert = (o + 4 * m + p) / 6, sd = (p - o) / 6;
+    out.tri.textContent = n(tri) + ' hours';
+    out.pert.textContent = n(pert) + ' hours';
+    out.sd.textContent = sd === 0 ? '0 hours' : 'about ' + (sd >= 10 ? Math.round(sd) : n(sd)) + ' hours';
+    out.trihow.textContent = '(' + o + ' + ' + m + ' + ' + p + ') \u00f7 3';
+    out.perthow.textContent = '(' + o + ' + 4 \u00d7 ' + m + ' + ' + p + ') \u00f7 6';
+    out.sdhow.textContent = '(' + p + ' \u2212 ' + o + ') \u00f7 6';
+    var r = function (v) { return v >= 20 ? String(Math.round(v)) : n(v); };
+    var say = 'Tell the sponsor: about ' + r(pert) + ' hours';
+    if (o === p) say += '. All three numbers are the same. Is this work really that certain? Give a range.';
+    else {
+      say += ', most likely between ' + r(pert - sd) + ' and ' + r(pert + sd) + '.';
+      if (p - m > 2 * (m - o)) say += ' The worst case is far from the likely case, so ask what could go wrong.';
+      else if (p - o <= 0.2 * m) say += ' A narrow range: this work is well known.';
+    }
+    out.say.textContent = say;
+    out.say.classList.remove('is-bad');
+    var lo = o - (p - o) * 0.08 - 1, hi = p + (p - o) * 0.08 + 1, at = function (v) { return ((v - lo) / (hi - lo) * 100).toFixed(2) + '%'; };
+    line.hidden = false;
+    line.innerHTML = '';
+    var band = make('span', 'est-band');
+    band.style.left = at(pert - sd);
+    band.style.width = ((2 * sd) / (hi - lo) * 100).toFixed(2) + '%';
+    line.append(band);
+    [['tone-3', o], ['tone-1', m], ['tone-2', p]].forEach(function (x) { var k = make('span', 'est-mark ' + x[0], String(x[1])); k.style.left = at(x[1]); line.append(k); });
+    var pm = make('span', 'est-mark is-pert', 'PERT ' + r(pert));
+    pm.style.left = at(pert);
+    line.append(pm);
+  };
+  Object.keys(inputs).forEach(function (k) { inputs[k].addEventListener('input', draw); });
+  draw();
+})();
+
+// PM Toolkit, Plan 03: the cone game. Four times the sponsor asks "how long?", and the honest range gets narrower
+(function () {
+  var game = document.querySelector('[data-cone]');
+  if (!game) return;
+  var make = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  var tones = ['tone-1', 'tone-4', 'tone-5', 'tone-3'];
+  var rounds = Array.from(game.querySelectorAll('.cone-rounds > li'));
+  var panel = make('div', 'wbs-panel'), count = make('p', 'wbs-count'), chart = make('div', 'cone-chart'), axis = make('p', 'cone-axis'), end = make('p', 'wbs-end'), next = make('button', 'button', 'Next question'), again = make('button', 'button', 'Play again');
+  var now = 0, misses = 0;
+  ['0', '3', '6', '9', '12 months'].forEach(function (t) { axis.append(make('span', '', t)); });
+  next.type = again.type = 'button';
+  panel.append(count, chart, axis, end, next, again);
+  game.append(panel);
+  var bar = function (lo, hi) {
+    var track = make('span', 'cone-track');
+    if (lo !== '') { var b = make('span', 'cone-bar'); b.style.setProperty('--lo', lo); b.style.setProperty('--hi', hi); track.append(b); }
+    return track;
+  };
+  var show = function (i) {
+    now = i;
+    rounds.forEach(function (r, j) { r.hidden = j !== i; });
+    count.textContent = 'Question ' + (i + 1) + ' of ' + rounds.length;
+    next.hidden = true;
+  };
+  rounds.forEach(function (round, i) {
+    var right = Number(round.dataset.right), list = round.querySelector('.cone-opts'), say = make('p', 'wbs-say');
+    round.querySelector('.cone-why').hidden = true;
+    say.setAttribute('role', 'status');
+    list.classList.add('is-live');
+    list.after(say);
+    var buttons = Array.from(list.children).map(function (li, k) {
+      var b = make('button', 'cone-opt');
+      b.type = 'button';
+      b.append(make('span', '', li.textContent), bar(li.dataset.lo, li.dataset.hi));
+      li.textContent = '';
+      li.append(b);
+      b.addEventListener('click', function () {
+        say.innerHTML = li.dataset.why;
+        if (k !== right) { misses++; b.classList.add('is-wrong'); b.disabled = true; return; }
+        b.classList.add('is-right');
+        buttons.forEach(function (x) { x.disabled = true; });
+        var row = make('div', 'cone-row ' + tones[i]);
+        row.append(make('span', '', round.querySelector('.cone-stage b').textContent.split(',')[0]), bar(li.dataset.lo, li.dataset.hi));
+        chart.append(row);
+        if (i < rounds.length - 1) { next.hidden = false; return; }
+        count.textContent = 'All four questions answered';
+        end.textContent = (misses ? 'Done, with ' + misses + (misses === 1 ? ' wrong pick. ' : ' wrong picks. ') : 'All four right on the first try! ') + 'Look at the bars: wide when you knew little, narrow when you knew a lot. This shape is the cone of uncertainty.';
+        again.hidden = false;
+        again.focus({ preventScroll: true });
+      });
+      return b;
+    });
+    round._reset = function () {
+      say.innerHTML = '';
+      buttons.forEach(function (b) { b.disabled = false; b.classList.remove('is-right', 'is-wrong'); });
+    };
+  });
+  next.addEventListener('click', function () {
+    show(now + 1);
+    rounds[now].querySelector('.cone-opt').focus({ preventScroll: true });
+  });
+  again.addEventListener('click', function () {
+    misses = 0;
+    rounds.forEach(function (r) { r._reset(); });
+    chart.innerHTML = end.textContent = '';
+    again.hidden = true;
+    show(0);
+    rounds[0].querySelector('.cone-opt').focus({ preventScroll: true });
+  });
+  again.hidden = true;
+  show(0);
+})();
+
+// PM Toolkit, Plan 04: fit the release. Give each request M, S, C or W, and see whether the plan fits the capacity
+(function () {
+  var game = document.querySelector('[data-fit]');
+  if (!game) return;
+  var make = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  var cap = Number(game.dataset.cap) || 100;
+  var letters = [['M', 'Must have', 'tone-2'], ['S', 'Should have', 'tone-5'], ['C', 'Could have', 'tone-1'], ['W', 'Won\u2019t have this time', 'tone-4']];
+  var rows = Array.from(game.querySelectorAll('.fit-list > li'));
+  var panel = make('div', 'wbs-panel'), count = make('p', 'wbs-count'), meter = make('div', 'fit-meter'), key = make('p', 'fit-key'), say = make('p', 'wbs-say'), check = make('button', 'button', 'Check my plan'), again = make('button', 'button', 'Start again');
+  var bars = { M: make('i', 'm'), S: make('i', 's'), C: make('i', 'c') }, capLine = make('span', 'cap'), sixty = make('span', 'sixty');
+  meter.append(bars.M, bars.S, bars.C, capLine, sixty);
+  meter.setAttribute('aria-hidden', 'true');
+  [['#d42345', 'Must'], ['#b34a00', 'Should'], ['#2f5bff', 'Could']].forEach(function (k) { var s = make('span'), b = make('b'); b.style.background = k[0]; s.append(b, k[1]); key.append(s); });
+  key.append(make('span', '', 'Solid line: capacity. Dashed line: 60%.'));
+  say.setAttribute('role', 'status');
+  check.type = again.type = 'button';
+  panel.append(count, meter, key, say, check, again);
+  game.querySelector('.fit-list').after(panel);
+  var best = game.querySelector('.fit-best');
+  if (best) panel.after(best);
+  rows.forEach(function (li) {
+    var name = li.querySelector('b').textContent, group = make('div', 'fit-pick');
+    group.setAttribute('role', 'group');
+    group.setAttribute('aria-label', 'Priority for ' + name);
+    letters.forEach(function (l) {
+      var b = make('button', l[2], l[0]);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', 'false');
+      b.setAttribute('aria-label', l[1]);
+      b.title = l[1];
+      b.addEventListener('click', function () {
+        li.dataset.pick = l[0];
+        group.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        say.textContent = '';
+        update();
+      });
+      group.append(b);
+    });
+    li.append(group);
+  });
+  var sum = function () {
+    var t = { M: 0, S: 0, C: 0, W: 0, open: 0 };
+    rows.forEach(function (li) { var d = Number(li.dataset.days); if (li.dataset.pick) t[li.dataset.pick] += d; else t.open++; });
+    t.plan = t.M + t.S + t.C;
+    return t;
+  };
+  var pct = function (d) { return Math.round(d / cap * 100) + '%'; };
+  var update = function () {
+    var t = sum(), scale = Math.max(cap, t.plan);
+    ['M', 'S', 'C'].forEach(function (k) { bars[k].style.width = (t[k] / scale * 100) + '%'; });
+    capLine.style.left = 'calc(' + (cap / scale * 100) + '% - 3px)';
+    sixty.style.left = (cap * .6 / scale * 100) + '%';
+    meter.classList.toggle('is-over', t.plan > cap);
+    count.textContent = 'Must ' + t.M + ' \u00b7 Should ' + t.S + ' \u00b7 Could ' + t.C + ' \u00b7 Planned ' + t.plan + ' of ' + cap + ' days' + (t.open ? ' \u00b7 ' + t.open + ' still open' : '');
+  };
+  check.addEventListener('click', function () {
+    var t = sum(), miss = rows.filter(function (li) { return li.dataset.why && li.dataset.pick && li.dataset.pick !== 'M'; })[0];
+    if (t.open) { say.textContent = 'Give every request a letter first. ' + t.open + (t.open === 1 ? ' is' : ' are') + ' still open.'; return; }
+    if (miss) { say.textContent = miss.querySelector('b').textContent + ': ' + miss.dataset.why; return; }
+    if (t.M > cap * .6) { say.textContent = 'Your Musts use ' + t.M + ' days, ' + pct(t.M) + ' of the capacity. If one Must runs late, there is almost nothing to drop. Aim for about 60%: which of them has a workaround?'; return; }
+    if (t.plan > cap) { say.textContent = 'You planned ' + t.plan + ' days, but the team has ' + cap + '. Move something to Won\u2019t have (this time), or the sponsor must agree more time or people.'; return; }
+    if (t.C < cap * .1) { say.textContent = 'It fits, but only ' + t.C + ' days are Could haves. If anything goes wrong, a Must or a Should will fail. Keep about 20% as Could haves.'; return; }
+    var later = rows.filter(function (li) { return li.dataset.pick === 'W'; }).map(function (li) { return li.querySelector('b').textContent; });
+    say.textContent = 'Your plan works. Musts ' + pct(t.M) + ', and ' + t.C + ' days of Could haves to drop if needed. ' + (later.length ? 'Written down for later: ' + later.join(', ') + '. ' : '') + 'In a real project, the sponsor or product owner makes these calls. You prepare the facts and lead the conversation.';
+    again.hidden = false;
+  });
+  again.addEventListener('click', function () {
+    rows.forEach(function (li) { delete li.dataset.pick; li.querySelectorAll('.fit-pick button').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); }); });
+    say.textContent = '';
+    again.hidden = true;
+    update();
+    rows[0].querySelector('.fit-pick button').focus({ preventScroll: true });
+  });
+  again.hidden = true;
+  update();
+})();
+
+// PM Toolkit, Plan 05: what if it is late? Make an activity two days late and see whether go-live moves
+(function () {
+  var game = document.querySelector('[data-slip]');
+  if (!game) return;
+  var make = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  var rows = Array.from(game.querySelectorAll('.gantt > li'));
+  var acts = rows.map(function (li) { return { li: li, id: li.dataset.id, base: Number(li.dataset.d), late: 0, pre: li.dataset.pre ? li.dataset.pre.split(' ') : [], name: li.querySelector('.g-name').childNodes[1].textContent.trim() }; });
+  var byId = {}; acts.forEach(function (a) { byId[a.id] = a; });
+  var panel = make('div', 'wbs-panel'), count = make('p', 'wbs-count'), say = make('p', 'wbs-say'), again = make('button', 'button', 'Start again');
+  var tries = 0, first;
+  say.setAttribute('role', 'status');
+  again.type = 'button';
+  panel.append(count, say, again);
+  game.querySelector('.g-key').after(panel);
+  var plan = function () {
+    var end = 0;
+    acts.forEach(function (a) { a.d = a.base + a.late; a.es = Math.max.apply(null, [0].concat(a.pre.map(function (p) { return byId[p].ef; }))); a.ef = a.es + a.d; end = Math.max(end, a.ef); });
+    acts.slice().reverse().forEach(function (a) {
+      var next = acts.filter(function (b) { return b.pre.indexOf(a.id) >= 0; });
+      a.lf = next.length ? Math.min.apply(null, next.map(function (b) { return b.lf - b.d; })) : end;
+      a.fl = a.lf - a.ef;
+    });
+    return end;
+  };
+  var draw = function () {
+    var end = plan(), n = Math.max(45, end);
+    game.querySelector('.gantt').style.setProperty('--n', n);
+    acts.forEach(function (a) {
+      var bar = a.li.querySelector('.g-bar'), fl = a.li.querySelector('.g-float');
+      bar.style.setProperty('--s', a.es); bar.style.setProperty('--d', a.d);
+      fl.style.setProperty('--s', a.ef); fl.style.setProperty('--d', a.fl); fl.hidden = !a.fl;
+      a.li.classList.toggle('is-crit', a.fl === 0);
+      a.li.querySelector('small').textContent = a.d + ' days' + (a.late ? ' (' + a.late + ' late)' : '') + ' \u00b7 ' + (a.fl ? 'float ' + a.fl : 'critical');
+    });
+    count.textContent = 'Go-live: end of day ' + end + (end > first ? ', ' + (end - first) + (end - first === 1 ? ' day' : ' days') + ' later than planned' : ', as planned');
+    return end;
+  };
+  first = plan();
+  acts.forEach(function (a) {
+    var b = make('button', 'guess g-late', '+2 days');
+    b.type = 'button';
+    b.setAttribute('aria-label', 'Make ' + a.name + ' two days late');
+    b.addEventListener('click', function () {
+      var before = plan(), floatBefore = a.fl;
+      a.late += 2; tries++;
+      var after = draw();
+      var moved = after - before, days = moved === 1 ? '1 day' : moved + ' days';
+      if (after > before && floatBefore > 0) say.textContent = a.name + ' had only ' + floatBefore + (floatBefore === 1 ? ' day' : ' days') + ' of float left. The rest of the delay moves go-live by ' + days + ', and this activity is now critical.';
+      else if (after > before) say.textContent = a.name + ' is on the critical path. Two days late here means go-live moves by ' + days + '.';
+      else if (a.fl === 0) say.textContent = a.name + ' had ' + floatBefore + ' days of float, and now it has none. Go-live did not move, but this activity is now critical: one more day late, and go-live moves.';
+      else say.textContent = a.name + ' had ' + floatBefore + ' days of float. Go-live did not move. Float left: ' + a.fl + ' days.';
+      again.hidden = false;
+    });
+    a.li.append(b);
+  });
+  again.addEventListener('click', function () {
+    acts.forEach(function (a) { a.late = 0; });
+    tries = 0; say.textContent = '';
+    again.hidden = true;
+    draw();
+    acts[0].li.querySelector('.g-late').focus({ preventScroll: true });
+  });
+  again.hidden = true;
+  draw();
+})();
+
+// PM Toolkit, Run 04: bring the forecast back
+(function () {
+  var game = document.querySelector('[data-cost]');
+  if (!game) return;
+  var make = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  var start = Number(game.dataset.start), work = Number(game.dataset.work), cont = Number(game.dataset.cont), mr = Number(game.dataset.mr);
+  var max = work + cont + mr + 2;
+  var fmt = function (n) { return '\u20b9' + String(Math.round(n * 10) / 10) + ' lakh'; };
+  var best = game.querySelector('.fit-best');
+  var acts = Array.from(game.querySelectorAll('.cost-list > li')).map(function (li) {
+    return { li: li, save: Number(li.dataset.save), ok: li.dataset.ok === '1', change: !!li.dataset.change, why: li.dataset.why, name: li.querySelector('b').textContent, on: false };
+  });
+  var meter = make('div', 'cost-meter'), fill = make('i', 'fill');
+  meter.style.setProperty('--max', max);
+  meter.setAttribute('aria-hidden', 'true');
+  meter.append(fill);
+  [[work, ''], [work + cont, 'dash'], [work + cont + mr, '']].forEach(function (m) { var k = make('i', 'mark ' + m[1]); k.style.setProperty('--x', m[0]); meter.append(k); });
+  var key = make('p', 'cost-key', 'Lines: the work budget ' + fmt(work) + ', with the contingency reserve ' + fmt(work + cont) + ', with the management reserve ' + fmt(work + cont + mr) + '.');
+  var panel = make('div', 'wbs-panel'), count = make('p', 'wbs-count'), say = make('p', 'wbs-say'), check = make('button', 'button', 'Check my plan'), again = make('button', 'button', 'Start again');
+  say.setAttribute('role', 'status');
+  check.type = again.type = 'button';
+  panel.append(count, say, check, again);
+  game.querySelector('.cost-list').after(meter, key, panel);
+  if (best) best.hidden = true;
+  var forecast = function () { return acts.reduce(function (f, a) { return a.on ? f - a.save : f; }, start); };
+  var draw = function () {
+    var f = forecast();
+    fill.style.setProperty('--f', f);
+    meter.classList.toggle('is-ok', f <= work);
+    meter.classList.toggle('is-cont', f > work && f <= work + cont);
+    count.textContent = 'Forecast at completion: ' + fmt(f) + ' (budget for the work: ' + fmt(work) + ')';
+  };
+  acts.forEach(function (a) {
+    var b = make('button', 'cost-do', 'Do it');
+    b.type = 'button';
+    b.setAttribute('aria-pressed', 'false');
+    b.setAttribute('aria-label', 'Do it: ' + a.name);
+    b.addEventListener('click', function () {
+      a.on = !a.on;
+      b.setAttribute('aria-pressed', String(a.on));
+      b.textContent = a.on ? 'Chosen' : 'Do it';
+      a.li.classList.toggle('is-on', a.on);
+      draw();
+      say.textContent = a.on ? a.why : 'Taken out: ' + a.name + '.';
+      again.hidden = false;
+    });
+    a.li.append(b);
+  });
+  check.addEventListener('click', function () {
+    var on = acts.filter(function (a) { return a.on; }), bad = on.filter(function (a) { return !a.ok; }), f = forecast();
+    again.hidden = false;
+    if (!on.length) { say.textContent = 'Choose at least one action first.'; return; }
+    if (bad.length) {
+      say.textContent = fmt(f) + ' on paper, but ' + (bad.length === 1 ? 'this is not a real saving: ' : 'these are not real savings: ') + bad.map(function (a) { return a.name.toLowerCase(); }).join('; ') + '. Take ' + (bad.length === 1 ? 'it' : 'them') + ' out, and look for honest savings.';
+      return;
+    }
+    var change = on.some(function (a) { return a.change; }) ? ' Moving the forum and badges changes the scope, so it goes through a change request.' : '';
+    if (f <= work) say.textContent = fmt(f) + ': back within the budget for the work, and every saving is real.' + change;
+    else if (f <= work + cont) say.textContent = fmt(f) + ', and every saving is real. The rest of the gap, ' + fmt(f - work) + ', fits the contingency reserve that was kept for the data risk. Now take it to the sponsor: the cause, what you changed, and the new forecast.' + change;
+    else if (f <= work + cont + mr) say.textContent = fmt(f) + '. Every saving is real, but the gap is more than the contingency reserve. You would need ' + fmt(f - work - cont) + ' of the sponsor\u2019s management reserve. Look for one more honest saving, or bring a clear request with the cause and the fix.' + change;
+    else say.textContent = fmt(f) + '. The gap is more than both reserves. Talk to the sponsor now about scope, time or money.';
+    if (best) best.hidden = false;
+  });
+  again.addEventListener('click', function () {
+    acts.forEach(function (a) { a.on = false; a.li.classList.remove('is-on'); var b = a.li.querySelector('.cost-do'); b.setAttribute('aria-pressed', 'false'); b.textContent = 'Do it'; });
+    say.textContent = '';
+    again.hidden = true;
+    if (best) best.hidden = true;
+    draw();
+    acts[0].li.querySelector('.cost-do').focus({ preventScroll: true });
+  });
+  again.hidden = true;
+  draw();
+})();
+
+// PM Toolkit, Run 05: catch the decisions and actions
+(function () {
+  var game = document.querySelector('[data-catch]');
+  if (!game) return;
+  var make = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  var kinds = [['d', 'Decision'], ['a', 'Action'], ['n', 'Neither']];
+  var best = game.querySelector('.fit-best');
+  var items = Array.from(game.querySelectorAll('.catch-list > li')).map(function (li, i) {
+    var d = li.dataset, quote = li.querySelector('p').childNodes[1].textContent.replace(/^\u201c|\u201d$/g, '');
+    return { li: li, n: i + 1, kind: d.kind, why: d.why, who: li.querySelector('p b').textContent, quote: quote, owner: d.owner, what: d.what, when: d.when, pick: null };
+  });
+  var notes = make('div', 'catch-notes'), decs = make('ol'), acts = make('ul');
+  notes.setAttribute('aria-live', 'polite');
+  notes.append(make('p', 'cn-title', 'Your notes'), make('p', 'cn-sub', 'Decisions'), decs, make('p', 'cn-sub', 'Actions'), acts);
+  var panel = make('div', 'wbs-panel'), count = make('p', 'wbs-count'), say = make('p', 'wbs-say'), check = make('button', 'button', 'Check my notes'), again = make('button', 'button', 'Start again');
+  say.setAttribute('role', 'status');
+  check.type = again.type = 'button';
+  panel.append(count, say, check, again);
+  game.querySelector('.catch-list').after(notes, panel);
+  if (best) best.hidden = true;
+  var part = function (text, q) { var s = make('span', q ? 'cn-q' : '', text); return s; };
+  var clear = function (it) { it.li.classList.remove('is-right', 'is-wrong'); var w = it.li.querySelector('.catch-why'); if (w) w.remove(); };
+  var draw = function () {
+    decs.textContent = ''; acts.textContent = '';
+    items.forEach(function (it) {
+      if (it.pick === 'd') { var li = make('li'); li.append((it.kind === 'd' ? it.what : it.quote) + ' (' + (it.kind === 'd' ? it.owner : it.who) + ')'); decs.append(li); }
+      if (it.pick === 'a') {
+        var owner = it.owner || '?', when = it.when || '?', a = make('li');
+        a.append(part(owner, owner === '?'), ': ' + (it.what || it.quote) + '. By ', part(when, when === '?'), '.');
+        acts.append(a);
+      }
+    });
+    [decs, acts].forEach(function (l) { if (!l.children.length) l.append(make('li', 'cn-empty', 'Nothing yet.')); });
+    var done = items.filter(function (it) { return it.pick; }).length;
+    count.textContent = 'Marked ' + done + ' of ' + items.length;
+  };
+  items.forEach(function (it) {
+    var box = make('div', 'catch-pick');
+    box.setAttribute('role', 'group');
+    box.setAttribute('aria-label', 'Line ' + it.n);
+    kinds.forEach(function (k) {
+      var b = make('button', '', k[1]);
+      b.type = 'button';
+      b.dataset.k = k[0];
+      b.setAttribute('aria-pressed', 'false');
+      b.setAttribute('aria-label', k[1] + ': line ' + it.n);
+      b.addEventListener('click', function () {
+        it.pick = k[0];
+        box.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        clear(it);
+        draw();
+        again.hidden = false;
+      });
+      box.append(b);
+    });
+    it.li.append(box);
+  });
+  check.addEventListener('click', function () {
+    var left = items.filter(function (it) { return !it.pick; }).length;
+    again.hidden = false;
+    if (left) { say.textContent = 'Mark all ten lines first: ' + left + ' to go.'; return; }
+    var right = 0;
+    items.forEach(function (it) {
+      clear(it);
+      var ok = it.pick === it.kind;
+      if (ok) right++;
+      it.li.classList.add(ok ? 'is-right' : 'is-wrong');
+      if (!ok) it.li.append(make('p', 'catch-why', it.why));
+    });
+    var vague = items.some(function (it) { return it.pick === 'a' && it.when === '?'; });
+    say.textContent = right === items.length ? '10 of 10. These are the notes the Project Manager sent: two decisions and three actions, each with one owner and a date.'
+      : right + ' of 10 right. Read the notes under the lines marked in red.' + (vague ? ' And look at your actions: one has a question mark instead of an owner and a date.' : '');
+    if (best) best.hidden = false;
+  });
+  again.addEventListener('click', function () {
+    items.forEach(function (it) { it.pick = null; clear(it); it.li.querySelectorAll('.catch-pick button').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); }); });
+    say.textContent = '';
+    again.hidden = true;
+    if (best) best.hidden = true;
+    draw();
+    items[0].li.querySelector('.catch-pick button').focus({ preventScroll: true });
+  });
+  again.hidden = true;
+  draw();
+})();
+
+// PM Toolkit, Finish 03: go or no-go?
+(function () {
+  var game = document.querySelector('[data-gonogo]');
+  if (!game) return;
+  var make = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  var choices = [['go', 'Go'], ['cond', 'Go with conditions'], ['no', 'No-go']];
+  var best = game.querySelector('.fit-best');
+  var rounds = Array.from(game.querySelectorAll('.gng-rounds > li')).map(function (li) { return { li: li, right: li.dataset.right, why: li.dataset.why, first: null }; });
+  var panel = make('div', 'wbs-panel'), count = make('p', 'wbs-count'), say = make('p', 'wbs-say'), next = make('button', 'button', 'Next result'), again = make('button', 'button', 'Start again');
+  say.setAttribute('role', 'status');
+  next.type = again.type = 'button';
+  panel.append(count, say, next, again);
+  game.querySelector('.gng-rounds').after(panel);
+  if (best) best.hidden = true;
+  var at = 0;
+  var show = function () {
+    rounds.forEach(function (r, i) { r.li.hidden = i !== at; });
+    count.textContent = 'Result ' + (at + 1) + ' of ' + rounds.length;
+    next.hidden = true;
+  };
+  rounds.forEach(function (r, i) {
+    var box = make('div', 'gng-pick'), why = make('p', 'gng-why');
+    box.setAttribute('role', 'group');
+    box.setAttribute('aria-label', 'Your recommendation for result ' + String.fromCharCode(65 + i));
+    why.hidden = true;
+    choices.forEach(function (c) {
+      var b = make('button', '', c[1]);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', function () {
+        var ok = c[0] === r.right;
+        if (r.first === null) r.first = ok;
+        box.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        r.li.classList.toggle('is-right', ok);
+        r.li.classList.toggle('is-wrong', !ok);
+        why.textContent = ok ? r.why : 'Not quite. Look again at the severity of the open defects, not only the pass rate, and try another answer.';
+        why.hidden = false;
+        again.hidden = false;
+        if (!ok) { say.textContent = ''; next.hidden = true; return; }
+        if (i < rounds.length - 1) { say.textContent = ''; next.hidden = false; }
+        else {
+          var n = rounds.filter(function (x) { return x.first; }).length;
+          say.textContent = n + ' of ' + rounds.length + ' right on the first try. Results B and C had the same pass rate. The severity of the open defects made the difference.';
+          if (best) best.hidden = false;
+        }
+      });
+      box.append(b);
+    });
+    r.li.append(box, why);
+  });
+  next.addEventListener('click', function () { at++; show(); rounds[at].li.querySelector('.gng-pick button').focus({ preventScroll: true }); });
+  again.addEventListener('click', function () {
+    rounds.forEach(function (r) { r.first = null; r.li.classList.remove('is-right', 'is-wrong'); r.li.querySelectorAll('.gng-pick button').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); }); r.li.querySelector('.gng-why').hidden = true; });
+    at = 0; say.textContent = ''; again.hidden = true;
+    if (best) best.hidden = true;
+    show();
+    rounds[0].li.querySelector('.gng-pick button').focus({ preventScroll: true });
+  });
+  again.hidden = true;
+  show();
+})();
