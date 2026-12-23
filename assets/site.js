@@ -1922,3 +1922,259 @@ document.querySelectorAll('[data-mail]').forEach(function (s) {
   again.hidden = true;
   show();
 })();
+
+// Everyday 01: fill the sprint
+(function () {
+  var game = document.querySelector('[data-sprint]');
+  if (!game) return;
+  var make = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  var cap = Number(game.dataset.cap);
+  var best = game.querySelector('.fit-best');
+  var items = Array.from(game.querySelectorAll('.spr-list > li')).map(function (li) {
+    var b = make('button', 'spr-add', 'Add to sprint');
+    b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', 'Add story ' + li.dataset.id + ' to the sprint');
+    li.append(b);
+    return { li: li, b: b, id: li.dataset.id, pts: Number(li.dataset.pts), goal: li.dataset.goal === '1', needs: li.dataset.needs, name: li.dataset.name, on: false };
+  });
+  var byId = {}; items.forEach(function (x) { byId[x.id] = x; });
+  var panel = make('div', 'wbs-panel'), count = make('p', 'wbs-count'), meter = make('div', 'spr-meter'), bar = make('i'), say = make('div', 'wbs-say'), check = make('button', 'button', 'Check my sprint'), again = make('button', 'button', 'Start again');
+  say.setAttribute('role', 'status'); check.type = again.type = 'button'; meter.setAttribute('aria-hidden', 'true');
+  meter.append(bar); panel.append(count, meter, say, check, again);
+  game.querySelector('.spr-list').after(panel);
+  if (best) best.hidden = true;
+  var total = function () { return items.reduce(function (n, x) { return n + (x.on ? x.pts : 0); }, 0); };
+  var show = function () {
+    var t = total();
+    count.textContent = t + ' of ' + cap + ' points chosen';
+    bar.style.width = Math.min(100, t / cap * 100) + '%';
+    meter.classList.toggle('is-over', t > cap);
+  };
+  var clear = function () { say.textContent = ''; items.forEach(function (x) { x.li.classList.remove('is-missing', 'is-blocked'); }); };
+  var list = function (head, lines) { say.textContent = ''; var p = make('p', '', head); say.append(p); if (lines.length) { var ul = make('ul'); lines.forEach(function (l) { ul.append(make('li', '', l)); }); say.append(ul); } };
+  items.forEach(function (x) {
+    x.b.addEventListener('click', function () {
+      x.on = !x.on; x.b.setAttribute('aria-pressed', String(x.on)); x.b.textContent = x.on ? 'In the sprint' : 'Add to sprint';
+      x.li.classList.toggle('is-in', x.on); clear(); show();
+    });
+  });
+  check.addEventListener('click', function () {
+    clear();
+    var t = total(), on = items.filter(function (x) { return x.on; });
+    if (!on.length) { list('Choose some stories first. Start with the ones the sprint goal needs.', []); return; }
+    var blocked = on.filter(function (x) { return x.needs && !byId[x.needs].on; });
+    var missing = items.filter(function (x) { return x.goal && !x.on; });
+    blocked.forEach(function (x) { x.li.classList.add('is-blocked'); });
+    missing.forEach(function (x) { x.li.classList.add('is-missing'); });
+    if (blocked.length) { list('Some stories cannot start, because the story they need is not in the sprint:', blocked.map(function (x) { return 'Story ' + x.id + ' needs story ' + x.needs + '.'; })); return; }
+    if (t > cap) { list(t + ' points is more than the ' + cap + ' the team can do. Something will not be finished. Take out the stories that do least for the sprint goal.', []); return; }
+    if (missing.length) { list('It fits, but the sprint goal cannot be met without:', missing.map(function (x) { return 'Story ' + x.id + ': ' + x.name + '.'; })); return; }
+    var free = cap - t;
+    list(t + ' of ' + cap + ' points, and every story the goal needs is in. ' + (free >= 6 ? 'There are still ' + free + ' points free. Add the most valuable story that fits, or keep a few points for surprises.' : 'The ' + free + (free === 1 ? ' point' : ' points') + ' left are a small buffer for surprises. A good sprint.'), []);
+    if (best) best.hidden = false;
+  });
+  again.addEventListener('click', function () {
+    items.forEach(function (x) { x.on = false; x.b.setAttribute('aria-pressed', 'false'); x.b.textContent = 'Add to sprint'; x.li.classList.remove('is-in'); });
+    clear(); if (best) best.hidden = true; show(); items[0].b.focus({ preventScroll: true });
+  });
+  show();
+})();
+
+// Everyday 02: unblock the board
+(function () {
+  var game = document.querySelector('[data-kanban]');
+  if (!game) return;
+  var make = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  var best = game.querySelector('.fit-best');
+  var cols = Array.from(game.querySelectorAll('.kb-col')).map(function (c) {
+    return { el: c, list: c.querySelector('.kb-list'), name: c.querySelector('.kb-head b').textContent, limit: Number(c.dataset.limit) || 0, tag: c.querySelector('.kb-head span') };
+  });
+  var cards = [];
+  cols.forEach(function (c, i) {
+    Array.from(c.list.children).forEach(function (li) {
+      var b = make('button', 'kb-move'); b.type = 'button'; li.append(b);
+      cards.push({ li: li, b: b, id: li.dataset.id, home: i, col: i, urgent: li.dataset.urgent === '1', block: li.querySelector('.kb-blocked'), blocked: li.dataset.blocked === '1' });
+    });
+  });
+  var panel = make('div', 'wbs-panel'), count = make('p', 'wbs-count'), say = make('div', 'wbs-say'), again = make('button', 'button', 'Start again');
+  say.setAttribute('role', 'status'); again.type = 'button';
+  panel.append(count, say, again);
+  game.querySelector('.kb-board').after(panel);
+  if (best) best.hidden = true;
+  var moves = 0, won = false, freed = false, jumped = false;
+  var inCol = function (i) { return cards.filter(function (x) { return x.col === i; }).length; };
+  var urgentCard = cards.filter(function (x) { return x.urgent; })[0];
+  var list = function (lines) { say.textContent = ''; say.append(make('p', '', lines[0])); if (lines.length > 1) { var ul = make('ul'); lines.slice(1).forEach(function (l) { ul.append(make('li', '', l)); }); say.append(ul); } };
+  var show = function () {
+    cols.forEach(function (c, i) {
+      var n = inCol(i);
+      c.tag.textContent = c.limit ? 'WIP ' + n + ' of ' + c.limit : n + (n === 1 ? ' card' : ' cards');
+      c.el.classList.toggle('is-full', !!c.limit && n >= c.limit);
+    });
+    cards.forEach(function (x) {
+      var last = x.col === cols.length - 1;
+      x.b.hidden = last;
+      x.b.classList.toggle('is-help', x.blocked);
+      x.b.textContent = x.blocked ? 'Help unblock' : last ? '' : 'Move to ' + cols[x.col + 1].name;
+      x.b.setAttribute('aria-label', x.blocked ? 'Help unblock card ' + x.id : last ? '' : 'Move card ' + x.id + ' to ' + cols[x.col + 1].name);
+    });
+    count.textContent = moves + (moves === 1 ? ' move' : ' moves');
+  };
+  var flash = function (c) { c.el.classList.add('is-stuck'); setTimeout(function () { c.el.classList.remove('is-stuck'); }, 1400); };
+  cards.forEach(function (x) {
+    x.b.addEventListener('click', function () {
+      if (x.blocked) {
+        x.blocked = false; freed = true; moves++; x.li.removeAttribute('data-blocked'); if (x.block) x.block.remove();
+        list([x.id + ' is no longer blocked. You and the tester called the HR lead together, and HR checked the translation this morning. That is swarming: the team helps the stuck card instead of starting new work.']);
+        show(); x.b.focus({ preventScroll: true }); return;
+      }
+      var from = cols[x.col], to = cols[x.col + 1], n = inCol(x.col + 1);
+      if (to.limit && n >= to.limit) {
+        flash(to);
+        list([to.name + ' is full: ' + n + ' of ' + to.limit + '. Moving ' + x.id + ' there would break the WIP limit. Look further to the right: which card can leave ' + to.name + ' first?']);
+        return;
+      }
+      to.list.append(x.li); x.col++; moves++;
+      var msg;
+      if (x.urgent && x.col === 1 && !won) {
+        won = true;
+        var lines = [x.id + ' is in progress after ' + moves + ' moves, and no WIP limit was broken.' + (moves === 3 ? ' That is the shortest way.' : '')];
+        lines.push('You finished work before you started new work, reading the board from the right: Done, then Testing, then In progress. That is how a pull system works.');
+        lines.push(freed ? 'You also helped unblock D. A blocked card that is left alone only gets older.' : 'One thing is left: D is still blocked. Use Help unblock to swarm on it.');
+        if (jumped) lines.push('Next time, pull the urgent card before G or H. Urgent cards go first.');
+        list(lines); if (best) best.hidden = false; show(); x.b.focus({ preventScroll: true }); return;
+      }
+      if (x.col === 1 && !x.urgent && urgentCard.col === 0) {
+        jumped = true;
+        msg = x.id + ' is now in progress, but ' + urgentCard.id + ' is still waiting, and ' + urgentCard.id + ' is urgent: plant staff cannot take their safety quiz. Urgent cards are pulled first.';
+      } else {
+        var room = from.limit && inCol(x.col - 1) < from.limit;
+        msg = x.id + ' moves to ' + to.name + '.' + (room ? ' Now ' + from.name + ' has room for one more card.' : '');
+      }
+      list([msg]); show(); x.b.focus({ preventScroll: true });
+    });
+  });
+  again.addEventListener('click', function () {
+    cards.forEach(function (x) { x.col = x.home; cols[x.home].list.append(x.li); });
+    cards.forEach(function (x) { if (x.block) { x.blocked = true; x.li.setAttribute('data-blocked', '1'); x.li.insertBefore(x.block, x.b); } });
+    moves = 0; won = freed = jumped = false; say.textContent = ''; cols.forEach(function (c) { c.el.classList.remove('is-stuck'); }); if (best) best.hidden = true;
+    show(); cards[0].b.focus({ preventScroll: true });
+  });
+  show();
+})();
+
+// Everyday 03: balance the team
+(function () {
+  var game = document.querySelector('[data-balance]');
+  if (!game) return;
+  var make = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  var best = game.querySelector('.fit-best');
+  var people = Array.from(game.querySelectorAll('.bal-people > li')).map(function (li) {
+    var load = make('span', 'bal-load'), meter = make('span', 'bal-meter'), bar = make('i');
+    meter.setAttribute('aria-hidden', 'true'); meter.append(bar); li.append(load, meter);
+    return { li: li, key: li.dataset.person, cap: Number(li.dataset.cap), name: li.querySelector('b').textContent, load: load, bar: bar };
+  });
+  var byKey = {}; people.forEach(function (x) { byKey[x.key] = x; });
+  var tasks = Array.from(game.querySelectorAll('.bal-list > li')).map(function (li) {
+    var t = { li: li, id: li.dataset.id, hours: Number(li.dataset.hours), crit: li.dataset.crit === '1', name: li.dataset.name, home: li.dataset.now, at: li.dataset.now, picks: [] };
+    var now = li.querySelector('.bal-now'); if (now) now.hidden = true;
+    var row = make('div', 'bal-choices'); row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Who does task ' + t.id);
+    li.dataset.can.split(' ').concat('later').forEach(function (k) {
+      var b = make('button', 'bal-pick', k === 'later' ? 'Week after' : byKey[k].name); b.type = 'button'; b.dataset.k = k;
+      b.addEventListener('click', function () { t.at = k; clear(); show(); });
+      t.picks.push(b); row.append(b);
+    });
+    li.append(row);
+    return t;
+  });
+  var panel = make('div', 'wbs-panel'), say = make('div', 'wbs-say'), check = make('button', 'button', 'Check my plan'), again = make('button', 'button', 'Start again');
+  say.setAttribute('role', 'status'); check.type = again.type = 'button';
+  panel.append(say, check, again);
+  game.querySelector('.bal-list').after(panel);
+  if (best) best.hidden = true;
+  var loadOf = function (k) { return tasks.reduce(function (n, t) { return n + (t.at === k ? t.hours : 0); }, 0); };
+  var show = function () {
+    people.forEach(function (x) {
+      var n = loadOf(x.key);
+      x.load.textContent = n + ' of ' + x.cap + ' hours planned';
+      x.bar.style.width = Math.min(100, n / x.cap * 100) + '%';
+      x.li.classList.toggle('is-over', n > x.cap); x.li.classList.toggle('is-full', n === x.cap);
+    });
+    tasks.forEach(function (t) { t.picks.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.k === t.at)); }); });
+  };
+  var clear = function () { say.textContent = ''; tasks.forEach(function (t) { t.li.classList.remove('is-over', 'is-late'); }); };
+  var list = function (head, lines) { say.textContent = ''; say.append(make('p', '', head)); if (lines.length) { var ul = make('ul'); lines.forEach(function (l) { ul.append(make('li', '', l)); }); say.append(ul); } };
+  var join = function (a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; };
+  check.addEventListener('click', function () {
+    clear();
+    var over = people.filter(function (x) { return loadOf(x.key) > x.cap; });
+    if (over.length) {
+      tasks.forEach(function (t) { if (over.some(function (x) { return x.key === t.at; })) t.li.classList.add('is-over'); });
+      list('Someone is over capacity. Something will slip, or they will work late every day:', over.map(function (x) { return x.name + ': ' + loadOf(x.key) + ' of ' + x.cap + ' hours.'; }).concat('Look for a person with the same skill and free hours, or a task that can wait.'));
+      return;
+    }
+    var late = tasks.filter(function (t) { return t.crit && t.at === 'later'; });
+    if (late.length) {
+      late.forEach(function (t) { t.li.classList.add('is-late'); });
+      list('Nobody is over capacity, but go-live moves. These tasks are on the critical path, so moving them moves the end date:', late.map(function (t) { return 'Task ' + t.id + ': ' + t.name + '.'; }).concat('That is resource leveling. Do it only if the sponsor agrees. Is there another person with the same skill?'));
+      return;
+    }
+    var lines = [], moved = tasks.filter(function (t) { return t.at === 'later'; });
+    var full = people.filter(function (x) { return loadOf(x.key) === x.cap; }).map(function (x) { return x.name; });
+    if (moved.length) lines.push('You moved ' + (moved.length === 1 ? 'one task' : moved.length + ' tasks') + ' that can wait to the week after, inside the float. That is resource smoothing: the end date does not move.');
+    if (full.length) lines.push(join(full) + (full.length === 1 ? ' is' : ' are') + ' at 100%. There is no room for surprises: watch them closely, and keep a small task ready to move.');
+    list('Everyone is within capacity, and go-live holds.', lines);
+    if (best) best.hidden = false;
+  });
+  again.addEventListener('click', function () {
+    tasks.forEach(function (t) { t.at = t.home; }); clear(); if (best) best.hidden = true; show(); tasks[0].picks[0].focus({ preventScroll: true });
+  });
+  show();
+})();
+
+// Everyday 04: watch, chase or escalate
+(function () {
+  var game = document.querySelector('[data-triage]');
+  if (!game) return;
+  var make = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  var names = { watch: 'Watch', chase: 'Chase now', escalate: 'Escalate' };
+  var best = game.querySelector('.fit-best');
+  var items = Array.from(game.querySelectorAll('.tri-list > li')).map(function (li) {
+    var x = { li: li, id: li.dataset.id, answer: li.dataset.answer, why: li.dataset.why, pick: '', picks: [], note: make('p', 'tri-why') };
+    var row = make('div', 'tri-choices'); row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Action for dependency ' + x.id);
+    Object.keys(names).forEach(function (k) {
+      var b = make('button', 'tri-pick', names[k]); b.type = 'button'; b.dataset.k = k; b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', function () { x.pick = k; x.picks.forEach(function (p) { p.setAttribute('aria-pressed', String(p.dataset.k === k)); }); x.li.classList.remove('is-right', 'is-wrong'); x.note.remove(); say.textContent = ''; });
+      x.picks.push(b); row.append(b);
+    });
+    li.append(row);
+    return x;
+  });
+  var panel = make('div', 'wbs-panel'), say = make('div', 'wbs-say'), check = make('button', 'button', 'Check my calls'), again = make('button', 'button', 'Start again');
+  say.setAttribute('role', 'status'); check.type = again.type = 'button';
+  panel.append(say, check, again);
+  game.querySelector('.tri-list').after(panel);
+  if (best) best.hidden = true;
+  check.addEventListener('click', function () {
+    var open = items.filter(function (x) { return !x.pick; });
+    if (open.length) { say.textContent = ''; say.append(make('p', '', 'Choose an action for every dependency first. Still open: ' + open.map(function (x) { return x.id; }).join(', ') + '.')); return; }
+    var right = 0;
+    items.forEach(function (x) {
+      var ok = x.pick === x.answer; if (ok) right++;
+      x.li.classList.toggle('is-right', ok); x.li.classList.toggle('is-wrong', !ok);
+      x.note.textContent = ''; x.note.append(make('b', '', ok ? 'Right: ' + names[x.answer] + '.' : 'Better: ' + names[x.answer] + '.'), document.createTextNode(x.why));
+      x.li.append(x.note);
+    });
+    var over = items.filter(function (x) { return x.pick === 'escalate' && x.answer !== 'escalate'; }).length;
+    var under = items.filter(function (x) { return x.answer === 'escalate' && x.pick !== 'escalate'; }).length;
+    var lines = [right + ' of ' + items.length + ' right.'];
+    if (right === items.length) lines.push('Every call is right. You spent your energy where the launch was at risk, and left the confirmed ones alone.');
+    if (under) lines.push('Escalating late is the costlier mistake: by the time everyone agrees it is a problem, the date has gone.');
+    if (over) lines.push('Escalating what is confirmed and on track uses up goodwill. Keep escalation for what you cannot solve yourself in time.');
+    say.textContent = ''; lines.forEach(function (l) { say.append(make('p', '', l)); });
+    if (best) best.hidden = false;
+  });
+  again.addEventListener('click', function () {
+    items.forEach(function (x) { x.pick = ''; x.picks.forEach(function (p) { p.setAttribute('aria-pressed', 'false'); }); x.li.classList.remove('is-right', 'is-wrong'); x.note.remove(); });
+    say.textContent = ''; if (best) best.hidden = true; items[0].picks[0].focus({ preventScroll: true });
+  });
+})();

@@ -12,12 +12,16 @@
     </div></div>
     <div class="wrap-wide listing tone-{{ sec.tone }}">
       {% unless page.lists == "toolkit" %}<h2 class="visually-hidden">All {{ sec.plural }}</h2>{% endunless %}
-      {% if page.lists == "toolkit" and items.size > 0 %}{% include own-format.html %}{% endif %}
+      {% if page.lists == "toolkit" or page.lists == "everyday" %}{% if items.size > 0 %}{% include own-format.html %}{% endif %}{% endif %}
       {% if page.lists == "toolkit" and items.size > 0 %}{% include stages.html items=items label=sec.item %}
       {% elsif items.size > 0 %}
       <ul class="entries">{% for item in items %}{% include card.html item=item label=sec.item %}{% endfor %}</ul>
+      {% if sec.planned %}<h2 class="planned-title">Coming next</h2>
+      <ul class="planned-list">{% assign names = sec.planned | split: ", " %}{% for name in names %}<li>{{ name }}</li>{% endfor %}</ul>{% endif %}
       {% else %}
-      <p>There are no {{ sec.plural }} here yet. Start with the <a href="{{ '/episodes/' | relative_url }}">episodes</a>.</p>
+      {% if sec.planned %}<p>The first {{ sec.plural }} are on their way:</p>
+      <ul class="planned-list">{% assign names = sec.planned | split: ", " %}{% for name in names %}<li>{{ name }}</li>{% endfor %}</ul>
+      {% else %}<p>There are no {{ sec.plural }} here yet. Start with the <a href="{{ '/episodes/' | relative_url }}">episodes</a>.</p>{% endif %}
       {% endif %}
     </div>
   </main>

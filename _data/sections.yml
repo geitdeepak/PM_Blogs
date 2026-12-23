@@ -23,10 +23,12 @@
   tone: 4
   blurb: Practice questions, with an explanation for every answer.
 
-- key: real-projects
-  title: Real Projects
-  url: /real-projects/
-  item: Project
-  plural: projects
+# Real Projects was replaced by Everyday Tools. Its folder stays in the repo, unpublished.
+- key: everyday
+  title: Everyday Tools
+  url: /everyday/
+  item: Tool
+  plural: tools
   tone: 2
-  blurb: What happened on real projects, and the lessons worth keeping.
+  blurb: Tools for the daily and weekly work of a project manager, like sprints, Kanban, capacity, dependencies and escalation.
+  planned: Escalation matrix and emails, One-page project dashboard, Vendor and contract tracker, Team working agreement

@@ -9,6 +9,7 @@ image: /blogs/episode-06/images/cover-illustration.png
 image_alt: "Illustration: two team members say behind schedule and more features. The Project Manager points to a board with six principle tiles: holistic view, value, quality, accountable leader, sustainability and empowered culture."
 quiz: /exam-prep/quiz-06/
 next_episode: "Episode 07: Project Governance: Who Makes Decisions and Who Is Accountable?"
+next_url: /episode-07/
 ---
 Imagine you are managing an enterprise software development project.
 

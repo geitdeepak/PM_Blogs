@@ -1,0 +1,8 @@
+<figure class="diagram">
+<figcaption>Two ways to fix an overload</figcaption>
+<ul class="rides est-ways">
+<li class="tone-2"><b>Resource leveling</b><i>Fix the people first</i><dl><dt>What it does</dt><dd>Moves or delays work until no one is over-allocated</dd><dt>The end date</dt><dd>May move later</dd><dt>Use it when</dt><dd>The people are fixed, but the date can change</dd><dt>Example</dt><dd>The only payroll expert is busy, so the payroll tests wait a week, and go-live moves a week</dd></dl></li>
+<li class="tone-3"><b>Resource smoothing</b><i>Keep the date</i><dl><dt>What it does</dt><dd>Moves work only inside its float, the slack a task has before it delays others</dd><dt>The end date</dt><dd>Does not move</dd><dt>Use it when</dt><dd>The date is fixed. It may not remove every overload</dd><dt>Example</dt><dd>The user guide can wait a week without delaying anything, so it moves out of the busy week</dd></dl></li>
+</ul>
+<p class="diagram-note">Float comes from the schedule. A task on the critical path has none: if it moves later, the end date moves too.</p>
+</figure>

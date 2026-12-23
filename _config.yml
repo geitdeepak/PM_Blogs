@@ -22,7 +22,7 @@ defaults:
     values:
       layout: article
   - scope:
-      path: "real-projects"
+      path: "everyday"
     values:
       layout: article
   - scope:
@@ -35,3 +35,5 @@ exclude:
   - README.md
   - "blogs/*/*-linkedin.md"
   - "toolkit/*/*-linkedin.md"
+  - "everyday/*/*-linkedin.md"
+  - real-projects
