@@ -2135,3 +2135,12 @@ li.is-wrong .tri-why b { color: #c0102e; }
 .dm-key .dm-k-ext::before { border-top: 3px dashed #7a3ff2; }
 [data-theme="dark"] .dm-key .dm-k-crit::before { border-top-color: #ff8a9e; }
 [data-theme="dark"] .dm-key .dm-k-ext::before { border-top-color: #a98bff; }
+
+/* Episode 08: scope creep timeline */
+.scope-creep { display: grid; gap: .75rem; }
+.scope-creep[role="img"] > * { margin: 0; }
+.prose .scope-lab { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem 1rem; margin: 0 0 .3rem; font-size: 1rem; line-height: 1.35; }
+.scope-lab b { color: var(--ct); white-space: nowrap; }
+.prose .scope-track { position: relative; height: 1.4rem; margin: 0; border-radius: 6px; background: linear-gradient(to right, transparent calc(60% - 1.5px), var(--ink) calc(60% - 1.5px), var(--ink) calc(60% + 1.5px), transparent calc(60% + 1.5px)), var(--line); }
+.scope-bar { position: absolute; top: .2rem; bottom: .2rem; left: calc(var(--x) * 1%); width: calc(var(--w) * 1%); border-radius: 4px; background: var(--c); }
+.prose .scope-promise { margin: -.3rem 0 0; padding-left: calc(60% - .45rem); font: 700 .95rem/1.3 var(--display); }

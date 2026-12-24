@@ -9,6 +9,7 @@ image: /blogs/episode-07/images/cover-illustration.png
 image_alt: "Illustration: two team members ask who approves this and who signs off. The Project Manager points to a board titled who decides what, with the sponsor and steering committee at the top, the Project Manager in the middle, the development, testing and security teams below, and a PMO at the side."
 quiz: /exam-prep/quiz-07/
 next_episode: "Episode 08: Scope Management: Defining What Is In and What Is Out"
+next_url: /episode-08/
 ---
 Imagine you are managing a ₹50 lakh IT implementation project with a six-month delivery timeline.
 
