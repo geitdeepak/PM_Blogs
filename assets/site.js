@@ -2178,3 +2178,57 @@ document.querySelectorAll('[data-mail]').forEach(function (s) {
     say.textContent = ''; if (best) best.hidden = true; items[0].picks[0].focus({ preventScroll: true });
   });
 })();
+// Everyday 05: build the escalation email
+(function () {
+  var game = document.querySelector('[data-escmail]');
+  if (!game) return;
+  var make = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  var best = game.querySelector('.fit-best');
+  var slots = Array.from(game.querySelectorAll('.esc-slots > li')).map(function (li, n) {
+    var x = { li: li, name: li.dataset.slot, pick: null, opts: [], note: make('p', 'tri-why') };
+    var ul = li.querySelector('.esc-opts'); ul.classList.add('is-live'); ul.setAttribute('role', 'group'); ul.setAttribute('aria-label', 'Choose the ' + x.name.toLowerCase());
+    Array.from(ul.children).forEach(function (o) {
+      var b = make('button', 'esc-opt'); b.type = 'button'; b.textContent = o.textContent; b.setAttribute('aria-pressed', 'false');
+      var opt = { b: b, kind: o.dataset.kind, why: o.dataset.why, text: o.textContent };
+      b.addEventListener('click', function () { x.pick = opt; x.opts.forEach(function (p) { p.b.setAttribute('aria-pressed', String(p === opt)); }); x.li.classList.remove('is-right', 'is-wrong'); x.note.remove(); say.textContent = ''; preview.hidden = true; });
+      o.textContent = ''; o.append(b); x.opts.push(opt);
+    });
+    x.good = x.opts.filter(function (p) { return p.kind === 'good'; })[0];
+    return x;
+  });
+  var panel = make('div', 'wbs-panel'), say = make('div', 'wbs-say'), check = make('button', 'button', 'Check my email'), again = make('button', 'button', 'Start again');
+  var preview = make('div', 'esc-preview'); preview.hidden = true; preview.setAttribute('aria-label', 'Your email');
+  say.setAttribute('role', 'status'); check.type = again.type = 'button';
+  panel.append(say, check, again);
+  game.querySelector('.esc-slots').after(panel, preview);
+  if (best) best.hidden = true;
+  check.addEventListener('click', function () {
+    var open = slots.filter(function (x) { return !x.pick; });
+    if (open.length) { say.textContent = ''; preview.hidden = true; say.append(make('p', '', 'Choose a sentence for every part first. Still open: ' + open.map(function (x) { return x.name.toLowerCase(); }).join(', ') + '.')); return; }
+    var right = 0;
+    slots.forEach(function (x) {
+      var ok = x.pick.kind === 'good'; if (ok) right++;
+      x.li.classList.toggle('is-right', ok); x.li.classList.toggle('is-wrong', !ok);
+      x.note.textContent = '';
+      if (ok) x.note.append(make('b', '', 'Right.'), document.createTextNode(x.pick.why));
+      else x.note.append(make('b', '', 'Better: \u201c' + x.good.text + '\u201d'), document.createTextNode(x.pick.why));
+      x.li.append(x.note);
+    });
+    preview.textContent = '';
+    preview.append(make('p', 'esc-pv-head', 'To: Vendor delivery head'), make('p', 'esc-pv-head', 'Subject: ' + slots[0].pick.text));
+    slots.slice(1).forEach(function (x) { preview.append(make('p', x.pick.kind === 'good' ? '' : 'is-weak', x.pick.text)); });
+    preview.append(make('p', '', 'Project Manager, ERP move to the cloud'));
+    preview.hidden = false;
+    var vague = slots.filter(function (x) { return x.pick.kind === 'vague'; }).length, blame = slots.filter(function (x) { return x.pick.kind === 'blame'; }).length;
+    var lines = [right + ' of ' + slots.length + ' parts are strong. Your email is shown below, with the weak sentences marked.'];
+    if (right === slots.length) lines.push('A clear ask, a date, the impact, the facts and a next step. The delivery head can act after one read.');
+    if (vague) lines.push(vague === 1 ? 'One sentence is vague. Vague emails are polite, but they wait at the bottom of the inbox.' : vague + ' sentences are vague. Vague emails are polite, but they wait at the bottom of the inbox.');
+    if (blame) lines.push(blame === 1 ? 'One sentence blames or threatens. It makes the reader defend their team instead of solving your problem.' : blame + ' sentences blame or threaten. They make the reader defend their team instead of solving your problem.');
+    say.textContent = ''; lines.forEach(function (l) { say.append(make('p', '', l)); });
+    if (best) best.hidden = false;
+  });
+  again.addEventListener('click', function () {
+    slots.forEach(function (x) { x.pick = null; x.opts.forEach(function (p) { p.b.setAttribute('aria-pressed', 'false'); }); x.li.classList.remove('is-right', 'is-wrong'); x.note.remove(); });
+    say.textContent = ''; preview.hidden = true; if (best) best.hidden = true; slots[0].opts[0].b.focus({ preventScroll: true });
+  });
+})();
