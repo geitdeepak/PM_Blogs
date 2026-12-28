@@ -8,7 +8,8 @@ permalink: /episode-08/
 image: /blogs/episode-08/images/cover-illustration.png
 image_alt: "Illustration: two client team members ask for just one more report and whether mobile can be added. The Project Manager points to a board titled what is in, what is out. Login, courses, assessments, reports and the HR link are in scope. A mobile app, AI tips and old data are out of scope, with a change request card that says impact first, then decide."
 quiz: /exam-prep/quiz-08/
-next_episode: "Episode 09: Schedule Performance Domain: How to Plan, Track and Control Project Timelines"
+next_episode: "Episode 09: Schedule Management: Planning, Tracking and Controlling Project Timelines"
+next_url: /episode-09/
 ---
 Imagine you are managing a software development project.
 
