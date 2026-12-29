@@ -8,7 +8,8 @@ permalink: /episode-09/
 image: /blogs/episode-09/images/cover-illustration.png
 image_alt: "Illustration: two team members ask are we still on time, and can we just add people. The Project Manager points to a board titled are we still on time, with a timeline of red critical bars, a blue bar with dashed float, a today line and a go-live flag, and two progress bars: plan 60% and actual 40%."
 quiz: /exam-prep/quiz-09/
-next_episode: "Episode 10: Finance Performance Domain: Managing Project Budgets, Costs and Financial Performance"
+next_episode: "Episode 10: Project Finance Management: Budgeting, Cost Control and Earned Value"
+next_url: /episode-10/
 ---
 Imagine you are managing a six-month software development project.
 

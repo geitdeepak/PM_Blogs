@@ -2198,3 +2198,54 @@ li.is-wrong .tri-why b { color: #c0102e; }
 .prose .esc-preview p.is-weak { padding-left: .5rem; border-left: 4px solid #d42345; }
 [data-theme="dark"] .prose .esc-preview p.is-weak { border-left-color: #ff8a9e; }
 .esc-game .wbs-panel .button { margin-right: .6rem; }
+
+/* Episode 10: budget build-up, earned value board, S-curve */
+.fin-build { display: grid; gap: .5rem; }
+.prose .fin-build > p { margin: 0; }
+.fin-bar { display: flex; border-radius: 10px; overflow: hidden; }
+.fin-bar > span { display: grid; flex: var(--w) 0 0; min-width: 0; padding: .55rem .3rem; color: #fff; text-align: center; }
+.fin-bar b { font: 700 .95rem/1.25 var(--display); }
+.prose .fin-legend { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; font-size: .95rem; }
+.fin-legend span::before { content: ""; display: inline-block; width: .9rem; height: .9rem; margin-right: .4rem; border-radius: 3px; vertical-align: -.1rem; }
+.fin-work-k::before { background: #2f5bff; } .fin-cont-k::before { background: #b34a00; } .fin-mgmt-k::before { background: #7a3ff2; }
+.fin-work { background: #2f5bff; }
+.fin-cont { background: #b34a00; }
+.fin-mgmt { background: #7a3ff2; }
+.fin-brace { width: calc(100% * var(--w) / 55); border-top: 4px solid var(--ink); padding-top: .3rem; font: 700 .95rem/1.3 var(--display); text-align: center; }
+.fin-brace-all { border-top-style: dashed; }
+
+.fin-evm { display: grid; gap: .7rem; }
+.prose .fin-evm p { margin: 0; }
+.prose .fin-q { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1rem; color: var(--muted); font: 700 .95rem/1.3 var(--display); }
+.fin-three, .fin-two { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; }
+.fin-two { grid-template-columns: repeat(2, 1fr); }
+.fin-three > p, .fin-two > p, .fin-fore { display: grid; gap: .15rem; padding: .7rem .8rem; border-top: 6px solid var(--c); border-radius: 10px; background: var(--t); color: var(--ink); }
+.fin-evm small { color: var(--ct); font: 700 .85rem/1.3 var(--display); text-transform: uppercase; letter-spacing: .04em; }
+.fin-three b { font: 700 1.6rem/1.15 var(--display); }
+.fin-two b { font: 700 1.05rem/1.3 var(--display); }
+.fin-evm span { font-size: .92rem; line-height: 1.4; }
+.fin-fore { border-top-color: var(--yellow); background: var(--navy); }
+.fin-evm .fin-fore small, .fin-fore b, .fin-fore span { color: #fff; }
+.fin-fore b { font: 700 1.15rem/1.3 var(--display); }
+@media (max-width: 40rem) { .fin-three, .fin-two { grid-template-columns: 1fr; } }
+.fin-grid { stroke: var(--line); stroke-width: 1; }
+.fin-ax { fill: var(--muted); font: 600 12px var(--display); }
+.fin-lab { fill: var(--ink); font: 700 13px var(--display); }
+.fin-ref { stroke: var(--muted); stroke-width: 2; stroke-dasharray: 6 5; }
+.fin-ref-eac { stroke: #d42345; }
+.fin-lab-eac { fill: #c0102e; }
+.fin-today { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.fin-pv, .fin-ev, .fin-ac { fill: none; stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
+.fin-pv { stroke: #2f5bff; } .fin-pv-dot { fill: #2f5bff; } .fin-pv-t { fill: #2f5bff; }
+.fin-ev { stroke: #0a7d52; } .fin-ev-dot { fill: #0a7d52; } .fin-ev-t { fill: #0a7d52; }
+.fin-ac { stroke: #b34a00; } .fin-ac-dot { fill: #b34a00; } .fin-ac-t { fill: #b34a00; }
+[data-theme="dark"] .fin-pv { stroke: #8fa6ff; } [data-theme="dark"] .fin-pv-dot, [data-theme="dark"] .fin-pv-t { fill: #8fa6ff; }
+[data-theme="dark"] .fin-ev { stroke: #3fbf8a; } [data-theme="dark"] .fin-ev-dot, [data-theme="dark"] .fin-ev-t { fill: #3fbf8a; }
+[data-theme="dark"] .fin-ac { stroke: #ff9a52; } [data-theme="dark"] .fin-ac-dot, [data-theme="dark"] .fin-ac-t { fill: #ff9a52; }
+[data-theme="dark"] .fin-ref-eac { stroke: #ff8a9e; } [data-theme="dark"] .fin-lab-eac { fill: #ff8a9e; }
+.fin-key .fin-k-ev::before { border-top-color: #0a7d52; }
+.fin-key .fin-k-ac::before { border-top-color: #b34a00; }
+[data-theme="dark"] .fin-key .fin-k-pv::before { border-top-color: #8fa6ff; }
+[data-theme="dark"] .fin-key .fin-k-ev::before { border-top-color: #3fbf8a; }
+[data-theme="dark"] .fin-key .fin-k-ac::before { border-top-color: #ff9a52; }
+@media (max-width: 40rem) { .fin-cont b, .fin-mgmt b { visibility: hidden; } }
