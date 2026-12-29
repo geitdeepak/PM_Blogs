@@ -2232,3 +2232,48 @@ document.querySelectorAll('[data-mail]').forEach(function (s) {
     say.textContent = ''; preview.hidden = true; if (best) best.hidden = true; slots[0].opts[0].b.focus({ preventScroll: true });
   });
 })();
+
+// Everyday 06: fit it on one page
+(function () {
+  var game = document.querySelector('[data-onepage]');
+  if (!game) return;
+  var make = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  var slots = Number(game.dataset.slots) || 6, best = game.querySelector('.fit-best'), list = game.querySelector('.dash-items');
+  list.classList.add('is-live');
+  var items = Array.from(list.children).map(function (li) {
+    var x = { li: li, good: li.dataset.kind === 'good', why: li.dataset.why, on: false, note: make('p', 'tri-why') };
+    x.b = make('button', 'dash-pick'); x.b.type = 'button'; x.b.textContent = li.textContent; x.b.setAttribute('aria-pressed', 'false');
+    li.textContent = ''; li.append(x.b);
+    x.b.addEventListener('click', function () {
+      if (!x.on && used() >= slots) { say.textContent = ''; say.append(make('p', '', 'The page is full. Remove one item before you add another.')); return; }
+      x.on = !x.on; x.b.setAttribute('aria-pressed', String(x.on)); clear(); count();
+    });
+    return x;
+  });
+  var used = function () { return items.filter(function (x) { return x.on; }).length; };
+  var panel = make('div', 'wbs-panel'), counter = make('p', 'dash-count'), say = make('div', 'wbs-say'), check = make('button', 'button', 'Check my page'), again = make('button', 'button', 'Start again');
+  counter.setAttribute('aria-live', 'polite'); say.setAttribute('role', 'status'); check.type = again.type = 'button';
+  panel.append(counter, say, check, again); list.after(panel);
+  var count = function () { counter.textContent = used() + ' of ' + slots + ' places on the page used.'; };
+  var clear = function () { say.textContent = ''; items.forEach(function (x) { x.li.classList.remove('is-right', 'is-wrong', 'is-missed'); x.note.textContent = ''; x.note.remove(); }); };
+  count(); if (best) best.hidden = true;
+  check.addEventListener('click', function () {
+    clear();
+    if (used() < slots) { say.append(make('p', '', 'Choose ' + slots + ' items first. You have chosen ' + used() + '.')); return; }
+    var right = 0;
+    items.forEach(function (x) {
+      if (x.on && x.good) { right++; x.li.classList.add('is-right'); x.note.append(make('b', '', 'Belongs. '), document.createTextNode(x.why)); }
+      else if (x.on) { x.li.classList.add('is-wrong'); x.note.append(make('b', '', 'Leave it off. '), document.createTextNode(x.why)); }
+      else if (x.good) { x.li.classList.add('is-missed'); x.note.append(make('b', '', 'Missed. '), document.createTextNode(x.why)); }
+      else return;
+      x.li.append(x.note);
+    });
+    var lines = [right + ' of ' + slots + ' of your choices belong on the page.'];
+    lines.push(right === slots ? 'A page the committee can read in one minute: the headline, the five measures, milestones, money, the top risks and the decision.' : 'Each item you leave off makes room for one that helps the committee decide. Detail is not wrong: it just lives in the plan, the tracker or the RAID log.');
+    lines.forEach(function (l) { say.append(make('p', '', l)); });
+    if (best) best.hidden = false;
+  });
+  again.addEventListener('click', function () {
+    items.forEach(function (x) { x.on = false; x.b.setAttribute('aria-pressed', 'false'); }); clear(); count(); if (best) best.hidden = true; items[0].b.focus({ preventScroll: true });
+  });
+})();
