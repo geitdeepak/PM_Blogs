@@ -9,6 +9,7 @@ image: /blogs/episode-10/images/cover-illustration.png
 image_alt: "Illustration: two team members say: half the budget is gone! and ask: can we use the reserve? The Project Manager points to a board titled are we within budget?, with three bars, planned value ₹30 lakh, earned value ₹20 lakh and actual cost ₹25 lakh, two dials showing CPI 0.80 and SPI 0.67, and a forecast of ₹62.5 lakh."
 quiz: /exam-prep/quiz-10/
 next_episode: "Episode 11: Stakeholder Management: Managing Expectations, Engagement and Communication"
+next_url: /episode-11/
 ---
 Imagine you are managing a six-month LMS implementation, with an approved cost baseline of ₹50 lakh.
 
