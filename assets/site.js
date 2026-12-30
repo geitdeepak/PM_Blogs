@@ -2364,4 +2364,22 @@ document.querySelectorAll('[data-mail]').forEach(function (s) {
       score.textContent = ''; again.hidden = true; check.hidden = false; buttons[0].focus();
     });
   });
+  // Videos: the thumbnail is a link to YouTube. On the website, a click plays the video in the page instead.
+  document.querySelectorAll('[data-yt]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      if (location.protocol === 'file:') return;
+      e.preventDefault();
+      var f = document.createElement('iframe');
+      f.src = 'https://www.youtube-nocookie.com/embed/' + a.dataset.yt + '?autoplay=1&rel=0';
+      f.title = a.dataset.title;
+      f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      f.allowFullscreen = true;
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
+      var box = document.createElement('div');
+      box.className = 'video-frame';
+      box.appendChild(f);
+      a.replaceWith(box);
+      f.focus();
+    });
+  });
 })();

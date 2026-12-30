@@ -26,6 +26,10 @@ The answer is no.
 
 And this is where the real understanding of Project Management begins.
 
+Prefer to watch? Here is this episode as a video.
+
+{% include video.html id="DdtMAzwwqJQ" title="Project Done, Nobody Uses It: Is That Success? | PM Unplugged Ep 01" caption="Watch: Project done, nobody uses it. Is that success?" %}
+
 ## 1. What Is Project Management?
 
 Project Management is not simply about assigning tasks, tracking deadlines, conducting meetings, or preparing progress reports.

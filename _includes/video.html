@@ -1,0 +1,6 @@
+{%- comment -%} A YouTube video, 16:9 at every width. Shows the thumbnail first; YouTube loads only when the reader clicks play. Use: {% include video.html id="VIDEO_ID" title="Video title" caption="Short caption" %} {%- endcomment -%}
+<figure class="diagram video">
+<figcaption>{{ include.caption | default: include.title }}</figcaption>
+<a class="video-frame video-lite" href="https://www.youtube.com/watch?v={{ include.id }}" target="_blank" rel="noopener" data-yt="{{ include.id }}" data-title="{{ include.title | escape }}"><img src="https://i.ytimg.com/vi/{{ include.id }}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy"><span class="video-play" aria-hidden="true"></span><span class="visually-hidden">Play the video: {{ include.title | escape }}</span></a>
+<p class="diagram-note">Video not playing? <a href="https://www.youtube.com/watch?v={{ include.id }}" target="_blank" rel="noopener">Watch it on YouTube</a>.</p>
+</figure>
