@@ -1,0 +1,17 @@
+<figure class="diagram ai2-spot" data-ai2spot>
+<figcaption>Spot the mistakes: an AI risk list from a one-line prompt</figcaption>
+<p class="ai2-spot-intro">Someone typed only &ldquo;List the risks for an HRMS go-live&rdquo;. Here is part of the list that comes back. Most of it is useful. <b>Four lines are wrong.</b> Select the lines you would not put in the register, then check your answer.</p>
+<ol class="ai2-rows">
+<li data-wrong><p class="ai2-row"><span class="ai2-kind">Defects</span> Open payroll defects (highest risk): they can cause wrong net pay, tax or deductions.</p><p class="ai2-why"><b>An issue, not a risk.</b> The defects are open today. They belong in the issue log, with an owner and a date, and need action now. The risk is what could still happen, for example a fix that arrives too late to test.</p></li>
+<li><p class="ai2-row"><span class="ai2-kind">Data</span> Duplicate employee IDs may remain after the final load, so some employees are paid twice or not at all in the first payroll run.</p></li>
+<li><p class="ai2-row"><span class="ai2-kind">Data</span> One office has duplicates, so other offices may have similar data faults that a check in one office would miss.</p></li>
+<li data-wrong><p class="ai2-row"><span class="ai2-kind">Compliance</span> Wrong tax, provident fund or social security calculations can lead to penalties and filing corrections.</p><p class="ai2-why"><b>It guessed the country.</b> A provident fund exists only in some countries. The prompt never said where the offices are. Check legal and payroll rules with your Payroll lead and your legal team.</p></li>
+<li><p class="ai2-row"><span class="ai2-kind">Integration</span> Interfaces to the bank, finance and attendance systems may fail on go-live, so payments or postings are delayed.</p></li>
+<li data-wrong><p class="ai2-row"><span class="ai2-kind">Rollback</span> No workable fallback if payroll fails. Impact: High.</p><p class="ai2-why"><b>The AI rated it.</b> It knows nothing about your fallback plan, your contract or your staffing. The risk is a good question; the rating belongs to the people who know.</p></li>
+<li><p class="ai2-row"><span class="ai2-kind">Support</span> The helpdesk may not be staffed for payroll questions in the first two pay cycles, so queries pile up.</p></li>
+<li data-wrong><p class="ai2-row"><span class="ai2-kind">Advice</span> Go live with the HR modules first, and move payroll to a later cycle.</p><p class="ai2-why"><b>It reopened a decision.</b> The steering committee already chose 8 November without the leave module. The AI did not know that. A risk list records risks; changing the plan goes back to steering, with the facts.</p></li>
+<li><p class="ai2-row"><span class="ai2-kind">Communication</span> Employees may not be told what changes on their payslip, so the HR helpdesk is flooded with questions.</p></li>
+</ol>
+<p class="ai2-missing"><b>And the biggest risk is not on the list.</b> In the workshop, the Payroll lead said: &ldquo;Office 9 pays a local shift allowance from a manual sheet. Nobody has moved it into the new system.&rdquo; None of the three AI lists had it. No AI could know it. Only the people who do the work could.</p>
+<p class="ai2-note">These lines come from real drafts. In December 2026 we ran this one-line prompt three times, in two AI models, and kept mistakes that really came back. Only the layout is ours. Your tool may make different mistakes; the checks below catch them.</p>
+</figure>

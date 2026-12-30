@@ -2232,7 +2232,6 @@ document.querySelectorAll('[data-mail]').forEach(function (s) {
     say.textContent = ''; preview.hidden = true; if (best) best.hidden = true; slots[0].opts[0].b.focus({ preventScroll: true });
   });
 })();
-
 // Everyday 06: fit it on one page
 (function () {
   var game = document.querySelector('[data-onepage]');
@@ -2275,5 +2274,94 @@ document.querySelectorAll('[data-mail]').forEach(function (s) {
   });
   again.addEventListener('click', function () {
     items.forEach(function (x) { x.on = false; x.b.setAttribute('aria-pressed', 'false'); }); clear(); count(); if (best) best.hidden = true; items[0].b.focus({ preventScroll: true });
+  });
+})();
+
+// AI and Automation 01: build the prompt, and copy a prompt
+(function () {
+  var make = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  var copyText = function (text, button) {
+    var done = function () { var old = button.textContent; button.textContent = 'Copied'; setTimeout(function () { button.textContent = old; }, 1600); };
+    if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text).then(done, function () { button.textContent = 'Select the text and copy it'; }); return; }
+    var t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', ''); t.style.position = 'absolute'; t.style.left = '-9999px'; document.body.append(t); t.select();
+    try { document.execCommand('copy'); done(); } catch (e) { button.textContent = 'Select the text and copy it'; } t.remove();
+  };
+  document.querySelectorAll('pre[data-copy]').forEach(function (pre) {
+    var b = make('button', 'button ai-copy', 'Copy prompt'); b.type = 'button';
+    b.addEventListener('click', function () { copyText(pre.textContent, b); });
+    pre.after(b);
+  });
+  var game = document.querySelector('[data-aiprompt]');
+  if (!game) return;
+  var list = game.querySelector('.ai-parts'), best = game.querySelector('.fit-best'), start = game.querySelector('.ai-start q');
+  var base = start ? start.textContent : 'Write a status report.';
+  list.classList.add('is-live');
+  var parts = Array.from(list.children).map(function (li) {
+    var x = { li: li, name: li.querySelector('b').textContent, text: li.querySelector('span').textContent, on: false };
+    x.b = make('button', 'ai-pick', '+ ' + x.name); x.b.type = 'button'; x.b.setAttribute('aria-pressed', 'false');
+    li.textContent = ''; li.append(x.b);
+    x.b.addEventListener('click', function () { x.on = !x.on; x.b.setAttribute('aria-pressed', String(x.on)); x.b.textContent = (x.on ? '\u2713 ' : '+ ') + x.name; show(); });
+    return x;
+  });
+  var screen = make('div', 'ai-screen'), label = make('p', 'ai-screen-label', 'What the AI is told'), text = make('p', 'ai-screen-text');
+  var meter = make('div', 'ai-meter'), say = make('p', 'ai-meter-say'), panel = make('div', 'wbs-panel');
+  parts.forEach(function () { meter.append(make('span')); });
+  say.setAttribute('aria-live', 'polite');
+  var copy = make('button', 'button', 'Copy this prompt'), again = make('button', 'button', 'Start again'); copy.type = again.type = 'button';
+  screen.append(label, text); panel.append(meter, say, copy, again); list.after(screen, panel);
+  var lines = ['Vague. The AI will guess the project, the reader and the facts.', 'Better, but the AI is still guessing most of it.', 'Better, but the AI is still guessing most of it.', 'Good. Add the rest, so it stops guessing.', 'Almost. One part is still missing.', 'Ready. The AI knows who it helps, the facts, the job, the shape and what not to do.'];
+  var show = function () {
+    var on = parts.filter(function (x) { return x.on; });
+    text.textContent = '';
+    if (!on.length) { text.textContent = base; }
+    on.forEach(function (x, i) { if (i) text.append(' '); var m = make('mark', '', x.text); m.title = x.name; text.append(m); });
+    Array.from(meter.children).forEach(function (s, i) { s.classList.toggle('on', i < on.length); });
+    say.textContent = on.length + ' of 5 parts. ' + lines[on.length];
+    copy.hidden = on.length < 5; if (best) best.hidden = on.length < 5;
+  };
+  copy.addEventListener('click', function () { copyText(text.textContent, copy); });
+  again.addEventListener('click', function () { parts.forEach(function (x) { x.on = false; x.b.setAttribute('aria-pressed', 'false'); x.b.textContent = '+ ' + x.name; }); show(); parts[0].b.focus({ preventScroll: true }); });
+  show();
+})();
+
+// AI and Automation 02: spot the mistakes in an AI-made action list
+(function () {
+  document.querySelectorAll('[data-ai2spot]').forEach(function (box) {
+    var items = Array.prototype.slice.call(box.querySelectorAll('.ai2-rows > li'));
+    var total = items.filter(function (li) { return li.hasAttribute('data-wrong'); }).length;
+    box.classList.add('is-live');
+    var buttons = items.map(function (li) {
+      var row = li.querySelector('.ai2-row');
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'ai2-row-btn'; b.setAttribute('aria-pressed', 'false');
+      b.innerHTML = row.innerHTML; row.replaceWith(b);
+      b.addEventListener('click', function () { if (box.classList.contains('is-done')) return; b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); });
+      return b;
+    });
+    var bar = document.createElement('div'); bar.className = 'ai2-bar';
+    var check = document.createElement('button'); check.type = 'button'; check.className = 'button'; check.textContent = 'Check my answer';
+    var again = document.createElement('button'); again.type = 'button'; again.className = 'button'; again.textContent = 'Start again'; again.hidden = true;
+    var score = document.createElement('p'); score.className = 'ai2-score'; score.setAttribute('aria-live', 'polite');
+    bar.append(check, again, score);
+    box.querySelector('.ai2-rows').after(bar);
+    check.addEventListener('click', function () {
+      var caught = 0, falses = 0;
+      items.forEach(function (li, i) {
+        var wrong = li.hasAttribute('data-wrong'), picked = buttons[i].getAttribute('aria-pressed') === 'true';
+        var m = document.createElement('span'); m.className = 'ai2-mark';
+        if (wrong && picked) { caught++; m.classList.add('ai2-caught'); m.textContent = 'Caught'; }
+        else if (wrong) { m.classList.add('ai2-missed'); m.textContent = 'Missed'; }
+        else if (picked) { falses++; m.classList.add('ai2-false'); m.textContent = 'This one is fine'; }
+        else { m.classList.add('ai2-ok'); m.textContent = 'Fine'; }
+        buttons[i].append(m);
+      });
+      box.classList.add('is-done');
+      score.textContent = 'You caught ' + caught + ' of ' + total + ' mistakes' + (falses ? ', and marked ' + falses + ' correct line' + (falses > 1 ? 's' : '') + ' as wrong.' : '.') + (caught === total && !falses ? ' Well checked.' : ' Read the reasons below each line.');
+      check.hidden = true; again.hidden = false; again.focus();
+    });
+    again.addEventListener('click', function () {
+      box.classList.remove('is-done');
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', 'false'); var m = b.querySelector('.ai2-mark'); if (m) m.remove(); });
+      score.textContent = ''; again.hidden = true; check.hidden = false; buttons[0].focus();
+    });
   });
 })();

@@ -1,4 +1,4 @@
-# The four parts of the website. A section joins the menu once it has a page.
+# The five parts of the website. A section joins the menu once it has a page.
 - key: episodes
   title: Episodes
   url: /episodes/
@@ -32,3 +32,13 @@
   tone: 2
   blurb: Tools for the daily and weekly work of a project manager, like sprints, Kanban, capacity, dependencies and escalation.
   planned: Vendor and contract tracker, Team working agreement
+
+# AI and Automation: one PM task per guide, what to automate, what to hand to AI, what to keep.
+- key: ai
+  title: AI and Automation
+  url: /ai/
+  item: Guide
+  plural: guides
+  tone: 5
+  blurb: How to use AI and automation for the routine work of a project, and keep the judgment that only a project manager can give.
+  planned: AI and the new PMP exam

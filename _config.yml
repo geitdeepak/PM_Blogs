@@ -26,6 +26,10 @@ defaults:
     values:
       layout: article
   - scope:
+      path: "ai"
+    values:
+      layout: article
+  - scope:
       path: "exam-prep"
     values:
       layout: quiz
@@ -36,4 +40,5 @@ exclude:
   - "blogs/*/*-linkedin.md"
   - "toolkit/*/*-linkedin.md"
   - "everyday/*/*-linkedin.md"
+  - "ai/*/*-linkedin.md"
   - real-projects

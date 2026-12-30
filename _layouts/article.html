@@ -72,7 +72,7 @@
 
       {% if page.next_episode %}
       <aside class="next">
-        <p class="next-label">{% if page.next_url %}Next episode{% else %}Coming next{% endif %}</p>
+        <p class="next-label">{% if page.next_url %}{{ page.next_label | default: "Next episode" }}{% else %}Coming next{% endif %}</p>
         <p class="next-title">{% if page.next_url %}<a href="{{ page.next_url | relative_url }}">{{ page.next_episode | smartify }}</a>{% else %}{{ page.next_episode | smartify }}{% endif %}</p>
       </aside>
       {% endif %}

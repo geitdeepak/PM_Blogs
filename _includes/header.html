@@ -1,6 +1,6 @@
 <a class="skip" href="#main">Skip to the main content</a>
 <header class="topbar">
-  <div class="topbar-inner">
+  <div class="topbar-inner{% if include.contents %} has-contents{% endif %}">
     <a class="brand" href="{{ '/' | relative_url }}" aria-label="{{ site.title }}, home"><span class="brand-long">Project Management</span><span class="brand-short">PM</span> Unplugged</a>
     {% if include.contents %}<a class="contents-link" href="#plan">Contents</a>{% endif %}
     <nav id="site-menu" class="site-menu" aria-label="Main">
