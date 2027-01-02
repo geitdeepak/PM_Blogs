@@ -9,6 +9,7 @@ image: /blogs/episode-11/images/cover-illustration.png
 image_alt: "Illustration: two team members ask: where are our reports? and: will we go live on time? The Project Manager points to a board titled who needs what?, a power-interest grid with four boxes: keep satisfied with Finance, manage closely with the Sponsor and HR, monitor with Facilities, and keep informed with Employees. An arrow shows IT Operations moving up towards manage closely."
 quiz: /exam-prep/quiz-11/
 next_episode: "Episode 12: Resource Management: Building Teams, Allocating Resources and Delivering Results"
+next_url: /episode-12/
 ---
 Imagine you are managing an enterprise Learning Management System (LMS) implementation, with an approved budget of ₹50 lakh and six months to deliver.
 

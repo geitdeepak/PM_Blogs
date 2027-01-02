@@ -2521,6 +2521,11 @@ li.is-wrong .tri-why b { color: #c0102e; }
 .prose .ai-2min dd { margin: 0; }
 @media (max-width: 560px) { .prose .ai-2min dl > div { grid-template-columns: 1fr; gap: .15rem; } }
 
+/* Episode 12: leveling and smoothing, before and after */
+.prose .res-when { margin: 1.1rem 0 .45rem; color: var(--ink); font: 700 1rem/1.35 var(--display); }
+.prose .res-when:first-of-type { margin-top: 0; }
+/* AI and Automation 06: the new PMP exam */
+.prose .ai6-app mark { padding: 0 .15em; border-radius: 3px; background: #ffcf33; color: #1b1f3b; }
 /* Video embed (YouTube, 16:9) */
 .video-frame { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 10px; background: #000; }
 .video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }

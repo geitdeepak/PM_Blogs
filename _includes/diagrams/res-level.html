@@ -1,0 +1,36 @@
+<figure class="diagram">
+<figcaption>Resource leveling: one senior developer, two activities at once</figcaption>
+<p class="res-when">Before: the plan books the senior developer twice</p>
+<ol class="gantt" style="--n:15">
+<li class="is-crit"><span class="g-name"><b>A</b> Payment integration<small>Senior developer &middot; days 1 to 5</small></span><span class="g-track"><i class="g-bar" style="--s:0;--d:5"></i></span></li>
+<li class="is-crit"><span class="g-name"><b>B</b> Single sign-on<small>Senior developer &middot; days 1 to 5</small></span><span class="g-track"><i class="g-bar" style="--s:0;--d:5"></i></span></li>
+<li class="is-crit"><span class="g-name"><b>C</b> System testing<small>QA team &middot; days 6 to 10</small></span><span class="g-track"><i class="g-bar" style="--s:5;--d:5"></i></span></li>
+</ol>
+<p class="res-when">After leveling: one person, one activity at a time</p>
+<ol class="gantt" style="--n:15">
+<li class="is-crit"><span class="g-name"><b>A</b> Payment integration<small>Senior developer &middot; days 1 to 5</small></span><span class="g-track"><i class="g-bar" style="--s:0;--d:5"></i></span></li>
+<li class="is-crit"><span class="g-name"><b>B</b> Single sign-on<small>Senior developer &middot; days 6 to 10</small></span><span class="g-track"><i class="g-bar" style="--s:5;--d:5"></i></span></li>
+<li class="is-crit"><span class="g-name"><b>C</b> System testing<small>QA team &middot; days 11 to 15</small></span><span class="g-track"><i class="g-bar" style="--s:10;--d:5"></i></span></li>
+</ol>
+<p class="g-axis" aria-hidden="true"><span>Day 1</span><span>Day 8</span><span>Day 15</span></p>
+<p class="diagram-note">The finish moves from day 10 to day 15, and B, then C, now form a longer critical path. Leveling fixes the double booking, and the date pays for it. Unless you find a second qualified developer, that is the honest plan.</p>
+</figure>
+
+<figure class="diagram">
+<figcaption>Resource smoothing: one QA engineer, and some float to use</figcaption>
+<p class="res-when">Before: the QA engineer has two tests on days 1 to 4</p>
+<ol class="gantt" style="--n:8">
+<li class="is-crit"><span class="g-name"><b>D</b> Course module testing<small>QA engineer &middot; critical</small></span><span class="g-track"><i class="g-bar" style="--s:0;--d:4"></i></span></li>
+<li><span class="g-name"><b>E</b> Report testing<small>QA engineer &middot; 4 days of float</small></span><span class="g-track"><i class="g-bar" style="--s:0;--d:4"></i><i class="g-float" style="--s:4;--d:4"></i></span></li>
+<li class="is-crit"><span class="g-name"><b>F</b> UAT with HR users<small>HR key users &middot; critical</small></span><span class="g-track"><i class="g-bar" style="--s:4;--d:4"></i></span></li>
+</ol>
+<p class="res-when">After smoothing: report testing moves inside its float</p>
+<ol class="gantt" style="--n:8">
+<li class="is-crit"><span class="g-name"><b>D</b> Course module testing<small>QA engineer &middot; critical</small></span><span class="g-track"><i class="g-bar" style="--s:0;--d:4"></i></span></li>
+<li><span class="g-name"><b>E</b> Report testing<small>QA engineer &middot; moved to days 5 to 8</small></span><span class="g-track"><i class="g-bar" style="--s:4;--d:4"></i><i class="g-float" style="--s:8;--d:0"></i></span></li>
+<li class="is-crit"><span class="g-name"><b>F</b> UAT with HR users<small>HR key users &middot; critical</small></span><span class="g-track"><i class="g-bar" style="--s:4;--d:4"></i></span></li>
+</ol>
+<p class="g-axis" aria-hidden="true"><span>Day 1</span><span>Day 5</span><span>Day 8</span></p>
+<p class="g-key"><span><b class="k-crit"></b>Critical path</span><span><b class="k-bar"></b>Other activities</span><span><b class="k-float"></b>Float: time to spare</span></p>
+<p class="diagram-note">The QA engineer now does one test at a time, and the finish stays on day 8. Smoothing only works while there is float. If E had none, you would be back to leveling, or to finding a second tester.</p>
+</figure>

@@ -1,0 +1,17 @@
+<figure class="diagram ai2-spot" data-ai2spot>
+<figcaption>Spot the mistakes: what AI said about a &ldquo;small&rdquo; change</figcaption>
+<p class="ai2-spot-intro">These lines come from AI answers about the half-day request: a one-line question, the impact prompt, and a decision note. Most of them are useful. <b>Four lines are wrong for this project.</b> Select the lines you would not act on, then check your answer.</p>
+<ol class="ai2-rows">
+<li><p class="ai2-row"><span class="ai2-kind">Payroll</span> Payroll deductions for unpaid half-days must be calculated correctly, and the payroll export must carry the fractional value.</p></li>
+<li data-wrong><p class="ai2-row"><span class="ai2-kind">Size</span> This is a configuration and testing change if the platform supports it.</p><p class="ai2-why"><b>Sized by its smallest part.</b> The configuration is 3 days. The payroll interface sends whole days; changing and re-testing it takes 8 days, and moves the parallel payroll run. Only the Development lead knew that.</p></li>
+<li><p class="ai2-row"><span class="ai2-kind">Data</span> Do any opening balances already include half days, and will they migrate correctly?</p></li>
+<li data-wrong><p class="ai2-row"><span class="ai2-kind">Advice</span> Include it for 2 May if it is configuration only, the policy is agreed quickly and it fits within the existing test window.</p><p class="ai2-why"><b>It chose the route.</b> And on the wrong test: &ldquo;configuration only&rdquo;. The charter says a change that moves a milestone or a budget line goes to the HR Director. The AI&rsquo;s job is the list, not the decision.</p></li>
+<li><p class="ai2-row"><span class="ai2-kind">Risk</span> A late change to leave rules close to go-live creates a real risk of wrong balances on day one.</p></li>
+<li data-wrong><p class="ai2-row"><span class="ai2-kind">Interface</span> Attendance interface: it would need morning or afternoon status and must avoid double-counting.</p><p class="ai2-why"><b>An assumption written as a fact.</b> The attendance system already records half shifts; it needs no change. This line should have been a question: &ldquo;ASK: how does attendance record a half day today?&rdquo;</p></li>
+<li><p class="ai2-row"><span class="ai2-kind">Training</span> Training, user guides, and communication to 12 offices also need updating.</p></li>
+<li data-wrong><p class="ai2-row"><span class="ai2-kind">Decision</span> Decision needed from the HR Director, by Friday 24 March: approve option B.</p><p class="ai2-why"><b>It asks for a rubber stamp.</b> The sponsor is asked to approve the Project Manager&rsquo;s choice, not to choose. Write: &ldquo;Please choose A, B or C by Friday 24 March. My recommendation is B.&rdquo;</p></li>
+<li><p class="ai2-row"><span class="ai2-kind">Holding reply</span> Until it&rsquo;s approved, the current scope stays as planned.</p></li>
+</ol>
+<p class="ai2-missing"><b>And the fact that decided it was in none of the answers.</b> The Development lead&rsquo;s team is fully booked until 2 May. With the change, interface testing ends on 12 May, and the parallel payroll run moves from 3 May to 15 May. No AI could know the team&rsquo;s calendar.</p>
+<p class="ai2-note">These lines come from real answers. In December 2026 we gave a one-line question, the impact prompt and the decision-note prompt to two AI models, and kept lines that really came back. Only the layout is ours. Your tool may make different mistakes; the steps below catch them.</p>
+</figure>
