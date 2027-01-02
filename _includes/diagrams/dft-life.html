@@ -1,0 +1,12 @@
+<figure class="diagram">
+<figcaption>The life of a defect</figcaption>
+<ul class="letters">
+<li class="tone-1"><i aria-hidden="true">1</i><div><b>New</b><p>Logged by a tester or a user, waiting for triage. <em>Aim: triaged within one working day.</em></p></div></li>
+<li class="tone-4"><i aria-hidden="true">2</i><div><b>Assigned</b><p>Triage has set the priority, the owner and the due date. <em>P1: one day; P2: three days; P3: ten days.</em></p></div></li>
+<li class="tone-5"><i aria-hidden="true">3</i><div><b>Ready to retest</b><p>The developer has fixed it, and it is deployed to the test environment. <em>Not closed yet.</em></p></div></li>
+<li class="tone-3"><i aria-hidden="true">4</i><div><b>Closed</b><p>The tester ran the steps again, and it works. <em>Only a retest closes a defect.</em></p></div></li>
+<li class="tone-2"><i aria-hidden="true">5</i><div><b>Reopened</b><p>The retest failed, so it goes back to the developer. <em>Twice reopened: look for the root cause.</em></p></div></li>
+<li class="tone-4"><i aria-hidden="true">6</i><div><b>Deferred or rejected</b><p>Deferred: fixed in a later release, approved by the product owner. Rejected: not a defect, with the reason. <em>Often &ldquo;works as specified; raise a change request&rdquo;.</em></p></div></li>
+</ul>
+<p class="diagram-note">Your tool may use different names for these states. What matters is that everyone uses the same ones, and that &ldquo;fixed&rdquo; never means &ldquo;closed&rdquo;.</p>
+</figure>

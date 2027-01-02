@@ -1,0 +1,9 @@
+<figure class="diagram">
+<figcaption>The last safe time to roll back, worked backwards from Monday</figcaption>
+<ul class="rides">
+<li class="tone-1"><b>Monday 06:00</b><i>The window ends</i><dl><dt>Why</dt><dd>Finance users start at 07:00; the system must be ready, old or new, an hour before</dd></dl></li>
+<li class="tone-2"><b>5 hours</b><i>The rollback takes</i><dl><dt>Steps</dt><dd>Stop access to the new ERP, switch the interfaces back, reopen the old ERP, check it, tell users</dd></dl></li>
+<li class="tone-3"><b>Monday 01:00</b><i>The last safe time to start rolling back</i><dl><dt>Rule</dt><dd>If go-live is not certain by 01:00, roll back. After that, there is no safe way back before Monday</dd></dl></li>
+</ul>
+<p class="diagram-note">The rollback took 4 hours 40 minutes in rehearsal 2; the plan allows 5 hours. The go or no-go 2 point, on Sunday at 12:00, leaves 13 hours of room before the last safe time, for fixing problems.</p>
+</figure>

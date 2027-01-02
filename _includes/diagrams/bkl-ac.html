@@ -1,0 +1,10 @@
+<figure class="diagram">
+<figcaption>Acceptance criteria for &ldquo;apply for casual leave from my phone&rdquo;</figcaption>
+<ul class="letters">
+<li class="tone-3"><i aria-hidden="true">1</i><div><b>The usual case</b><p><em>Given</em> I have 5 days of casual leave left, <em>when</em> I apply for 2 days, <em>then</em> the request goes to my manager and my balance shows 2 days pending.</p></div></li>
+<li class="tone-2"><i aria-hidden="true">2</i><div><b>Not enough leave</b><p><em>Given</em> I have 1 day left, <em>when</em> I apply for 2 days, <em>then</em> I see &ldquo;You have 1 day of casual leave left&rdquo; and cannot send the request.</p></div></li>
+<li class="tone-5"><i aria-hidden="true">3</i><div><b>A public holiday in the dates</b><p><em>Given</em> my office has a holiday on Wednesday, <em>when</em> I apply from Tuesday to Thursday, <em>then</em> only 2 days are counted.</p></div></li>
+<li class="tone-1"><i aria-hidden="true">4</i><div><b>Dates already taken</b><p><em>Given</em> I already have leave on Friday, <em>when</em> I apply for Thursday and Friday, <em>then</em> I am told which day overlaps.</p></div></li>
+</ul>
+<p class="diagram-note">Each criterion is one example the tester can try and the product owner can accept. The first is the happy path; the others are where most defects hide. If the team cannot agree on an example, the story is not ready.</p>
+</figure>
